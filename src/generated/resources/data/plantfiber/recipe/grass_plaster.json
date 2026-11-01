@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "plantfiber:bandage_plants"
+    },
+    {
+      "tag": "plantfiber:bandage_plants"
+    },
+    {
+      "tag": "plantfiber:bandage_plants"
+    },
+    {
+      "tag": "plantfiber:fibers"
+    },
+    {
+      "tag": "plantfiber:fibers"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "plantfiber:grass_plaster"
+  }
+}

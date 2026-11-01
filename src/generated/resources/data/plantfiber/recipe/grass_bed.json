@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "plantfiber:grass_fiber_block"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "plantfiber:grass_bed"
+  }
+}

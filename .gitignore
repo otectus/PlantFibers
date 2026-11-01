@@ -1,19 +1,33 @@
-# Build
-build/
+# Gradle
 .gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
 out/
+!**/src/**/out/
+bin/
+!**/src/**/bin/
+repo/
 
 # Runtime
 run/
+run-server/
+run-data/
+run-gametest/
 logs/
+**/src/generated/**/.cache/
 
 # IDE
 .idea/
+*.iws
 *.iml
+*.ipr
+.run/
 .settings/
 .classpath
 .project
-bin/
+.factorypath
+.vscode/
 
 # OS
 .DS_Store

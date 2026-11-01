@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "plantfiber:grass_fiber_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "plantfiber:plant_fiber"
+  }
+}

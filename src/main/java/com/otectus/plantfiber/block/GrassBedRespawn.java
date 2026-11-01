@@ -5,11 +5,11 @@ import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.LevelReader;
@@ -24,50 +24,49 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Respawn placement for the Grass Bed.
+ * Respawn placement for the Grass Bed, behind NeoForge's {@code IBlockExtension#getRespawnPosition} hook.
  *
  * <p>Candidate ordering is vanilla's: {@link BedBlock#findStandUpPosition} is asked for a stand-up spot
  * at the validated head. Vanilla's second pass deliberately relaxes its danger checks, so the level it
  * searches is wrapped in a read-only view that reports a collision for any fire/lava cell. That keeps
  * hazards out of every candidate instead of merely rejecting the first result, so a safe candidate
  * further down the list is still found. The accepted position is then re-checked against the real
- * world for hazards and the world border.
+ * world for hazards and the world border, and an empty result lets vanilla's missing/obstructed
+ * respawn fallback take over.
  */
 public final class GrassBedRespawn {
     private GrassBedRespawn() {
     }
 
-    public static Optional<Vec3> findRespawnPosition(GrassBedBlock block, BlockState state, EntityType<?> type,
-                                                     LevelReader level, BlockPos pos, float orientation,
-                                                     @Nullable LivingEntity entity) {
+    public static Optional<ServerPlayer.RespawnPosAngle> findRespawnPosition(GrassBedBlock block, BlockState state,
+                                                                             EntityType<?> type, LevelReader level,
+                                                                             BlockPos pos, float orientation) {
         // Beds only establish a respawn point where they work at all.
         if (!level.dimensionType().bedWorks()) {
             return Optional.empty();
         }
+        // Either stored half resolves to its own head; a nearby, unrelated bed is never borrowed.
         GrassBedBlock.BedPair pair = block.resolvePair(level, state, pos);
-        if (pair == null) {
-            return Optional.empty();
-        }
-        EntityType<?> respawnType = entity != null ? entity.getType() : type;
-        if (respawnType == null) {
+        if (pair == null || type == null) {
             return Optional.empty();
         }
 
-        Optional<Vec3> candidate = BedBlock.findStandUpPosition(respawnType, new HazardVetoView(level),
+        Optional<Vec3> candidate = BedBlock.findStandUpPosition(type, new HazardVetoView(level),
                 pair.headPos(), pair.facing(), orientation);
         if (candidate.isEmpty()) {
             return Optional.empty();
         }
 
-        AABB box = respawnType.getDimensions().makeBoundingBox(candidate.get());
+        AABB box = type.getDimensions().makeBoundingBox(candidate.get());
         if (!level.getWorldBorder().isWithinBounds(box) || containsHazard(level, box)) {
             return Optional.empty();
         }
-        return candidate;
+        // Face the validated head, as vanilla does for its own beds.
+        return Optional.of(ServerPlayer.RespawnPosAngle.of(candidate.get(), pair.headPos()));
     }
 
     /** True when any block the given box occupies is fire or lava. */
-    private static boolean containsHazard(BlockGetter level, AABB box) {
+    static boolean containsHazard(BlockGetter level, AABB box) {
         BlockPos min = BlockPos.containing(box.minX + 1.0E-7D, box.minY + 1.0E-7D, box.minZ + 1.0E-7D);
         BlockPos max = BlockPos.containing(box.maxX - 1.0E-7D, box.maxY - 1.0E-7D, box.maxZ - 1.0E-7D);
         for (BlockPos cell : BlockPos.betweenClosed(min, max)) {

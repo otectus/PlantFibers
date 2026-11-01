@@ -23,7 +23,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class RopeKnotModel extends EntityModel<RopeKnotEntity> {
     public static final ModelLayerLocation LAYER =
-            new ModelLayerLocation(new ResourceLocation(PlantFiberMod.MODID, "rope_knot"), "main");
+            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(PlantFiberMod.MODID, "rope_knot"), "main");
 
     private final ModelPart root;
 
@@ -61,7 +61,7 @@ public class RopeKnotModel extends EntityModel<RopeKnotEntity> {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight,
-                               int packedOverlay, float red, float green, float blue, float alpha) {
-        this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+                               int packedOverlay, int color) {
+        this.root.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 }

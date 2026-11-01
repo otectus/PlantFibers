@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "plantfiber:config",
+      "flag": "enableRope"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "tag": "plantfiber:reinforced_fibers"
+    }
+  },
+  "pattern": [
+    "R",
+    "R",
+    "R"
+  ],
+  "result": {
+    "count": 3,
+    "id": "plantfiber:rope"
+  }
+}

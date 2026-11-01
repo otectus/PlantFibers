@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fibers": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#plantfiber:fibers"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "plantfiber:plant_mesh"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fibers"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "plantfiber:plant_mesh"
+    ]
+  }
+}

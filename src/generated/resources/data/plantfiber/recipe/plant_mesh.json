@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "plantfiber:fibers"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "pattern": [
+    "PPP",
+    " W "
+  ],
+  "result": {
+    "count": 1,
+    "id": "plantfiber:plant_mesh"
+  }
+}

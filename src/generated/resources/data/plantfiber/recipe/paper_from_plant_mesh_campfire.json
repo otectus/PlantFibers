@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "plantfiber:config",
+      "flag": "enablePlantMeshPaperRecipe"
+    }
+  ],
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "plantfiber:plant_mesh"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:paper"
+  }
+}

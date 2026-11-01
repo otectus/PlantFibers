@@ -2,16 +2,16 @@ package com.otectus.plantfiber.event;
 
 import com.otectus.plantfiber.PlantFiberMod;
 import com.otectus.plantfiber.config.EffectivePlantFiberConfig;
-import com.otectus.plantfiber.network.ArmorConfigNetwork;
+import com.otectus.plantfiber.network.GameplayConfigNetwork;
 import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-/** Keeps {@link EffectivePlantFiberConfig} in step with this installation's config file. */
-@Mod.EventBusSubscriber(modid = PlantFiberMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+/** Keeps the local view of {@link EffectivePlantFiberConfig} in step with this installation's config file. */
+@EventBusSubscriber(modid = PlantFiberMod.MODID)
 public final class ConfigSnapshotEvents {
     private ConfigSnapshotEvents() {
     }
@@ -23,16 +23,20 @@ public final class ConfigSnapshotEvents {
         }
     }
 
+    /**
+     * A reload publishes one complete replacement snapshot, then re-sends it to every connected player on
+     * the server thread. Recipe conditions are not re-evaluated here: they follow the next datapack
+     * reload ({@code /reload}) or server start, because a config-file reload is not a resource reload.
+     */
     @SubscribeEvent
     public static void onReload(ModConfigEvent.Reloading event) {
         if (!isOwnCommonConfig(event.getConfig())) {
             return;
         }
         EffectivePlantFiberConfig.refreshLocalFromSpec();
-        // A reload on a running server changes the maximum it enforces, so re-send the snapshot.
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            server.execute(() -> ArmorConfigNetwork.sendToAll(server));
+            server.execute(() -> GameplayConfigNetwork.sendToAll(server));
         }
     }
 

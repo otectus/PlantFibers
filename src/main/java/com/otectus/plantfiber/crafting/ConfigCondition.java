@@ -1,72 +1,81 @@
 package com.otectus.plantfiber.crafting;
 
-import com.google.gson.JsonObject;
-import com.otectus.plantfiber.PlantFiberMod;
-import com.otectus.plantfiber.config.PlantFiberConfig;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.common.crafting.conditions.IConditionSerializer;
-
-import java.util.Map;
-import java.util.function.Supplier;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.otectus.plantfiber.config.EffectivePlantFiberConfig;
+import com.otectus.plantfiber.config.GameplayConfigSnapshot;
+import java.util.Arrays;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
 /**
- * Recipe condition that enables/disables a recipe based on a named PlantFiberConfig boolean flag.
- * Usage in a recipe JSON:
+ * Data-load condition that keeps a recipe (and its unlock advancement) only while a named Plant Fiber
+ * config flag is enabled. Usage in a recipe JSON:
  * <pre>
- * "conditions": [ { "type": "plantfiber:config", "flag": "enableRope" } ]
+ * "neoforge:conditions": [ { "type": "plantfiber:config", "flag": "enableRope" } ]
  * </pre>
+ *
+ * <p>Only the {@link Flag} names are accepted. Any other value fails decoding with the offending name and
+ * the accepted list, so a typo reports an error instead of silently enabling or hiding content. The
+ * condition reads {@link EffectivePlantFiberConfig#recipeLoad()}, which is frozen per resource reload:
+ * changing the config file takes effect on the next {@code /reload} or server start.
  */
-public class ConfigCondition implements ICondition {
-    public static final ResourceLocation ID = new ResourceLocation(PlantFiberMod.MODID, "config");
-
-    private static final Map<String, Supplier<ForgeConfigSpec.BooleanValue>> FLAGS = Map.of(
-            "enableRope", () -> PlantFiberConfig.COMMON.enableRope,
-            "enableReinforcedFibers", () -> PlantFiberConfig.COMMON.enableReinforcedFibers,
-            "enablePlantMeshPaperRecipe", () -> PlantFiberConfig.COMMON.enablePlantMeshPaperRecipe
-    );
-
-    private final String flag;
-
-    public ConfigCondition(String flag) {
-        this.flag = flag;
-    }
-
-    @Override
-    public ResourceLocation getID() {
-        return ID;
-    }
+public record ConfigCondition(Flag flag) implements ICondition {
+    public static final MapCodec<ConfigCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Flag.CODEC.fieldOf("flag").forGetter(ConfigCondition::flag)
+    ).apply(instance, ConfigCondition::new));
 
     @Override
     public boolean test(IContext context) {
-        Supplier<ForgeConfigSpec.BooleanValue> value = FLAGS.get(flag);
-        // Unknown flags default to enabled so a typo never silently hides content.
-        return value == null || value.get().get();
+        return flag.isEnabled(EffectivePlantFiberConfig.recipeLoad());
+    }
+
+    @Override
+    public MapCodec<? extends ICondition> codec() {
+        return CODEC;
     }
 
     @Override
     public String toString() {
-        return "config(" + flag + ")";
+        return "plantfiber:config(" + flag.flagName() + ")";
     }
 
-    public static class Serializer implements IConditionSerializer<ConfigCondition> {
-        public static final Serializer INSTANCE = new Serializer();
+    /** The config flags a data file may name. */
+    public enum Flag {
+        ENABLE_ROPE("enableRope", GameplayConfigSnapshot::enableRope),
+        ENABLE_REINFORCED_FIBERS("enableReinforcedFibers", GameplayConfigSnapshot::enableReinforcedFibers),
+        ENABLE_PLANT_MESH_PAPER_RECIPE("enablePlantMeshPaperRecipe", GameplayConfigSnapshot::enablePlantMeshPaperRecipe);
 
-        @Override
-        public void write(JsonObject json, ConfigCondition value) {
-            json.addProperty("flag", value.flag);
+        private static final String ACCEPTED = Arrays.stream(values()).map(Flag::flagName).collect(Collectors.joining(", "));
+
+        public static final Codec<Flag> CODEC = Codec.STRING.comapFlatMap(Flag::byName, Flag::flagName);
+
+        private final String flagName;
+        private final Predicate<GameplayConfigSnapshot> reader;
+
+        Flag(String flagName, Predicate<GameplayConfigSnapshot> reader) {
+            this.flagName = flagName;
+            this.reader = reader;
         }
 
-        @Override
-        public ConfigCondition read(JsonObject json) {
-            return new ConfigCondition(GsonHelper.getAsString(json, "flag"));
+        public String flagName() {
+            return flagName;
         }
 
-        @Override
-        public ResourceLocation getID() {
-            return ConfigCondition.ID;
+        public boolean isEnabled(GameplayConfigSnapshot snapshot) {
+            return reader.test(snapshot);
+        }
+
+        public static DataResult<Flag> byName(String name) {
+            for (Flag flag : values()) {
+                if (flag.flagName.equals(name)) {
+                    return DataResult.success(flag);
+                }
+            }
+            return DataResult.error(() -> "Unknown plantfiber:config flag '" + name + "'; accepted flags: " + ACCEPTED);
         }
     }
 }

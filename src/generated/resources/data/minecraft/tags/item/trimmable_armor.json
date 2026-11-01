@@ -1,0 +1,9 @@
+{
+  "remove": [
+    "plantfiber:grass_helmet",
+    "plantfiber:grass_chestplate",
+    "plantfiber:grass_leggings",
+    "plantfiber:grass_boots"
+  ],
+  "values": []
+}

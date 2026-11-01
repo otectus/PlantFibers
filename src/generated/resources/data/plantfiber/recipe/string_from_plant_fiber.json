@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "plantfiber:fibers"
+    },
+    {
+      "tag": "plantfiber:fibers"
+    },
+    {
+      "tag": "plantfiber:fibers"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:string"
+  }
+}

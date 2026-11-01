@@ -1,79 +1,154 @@
 plugins {
-    id 'eclipse'
+    id 'java-library'
     id 'idea'
-    id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '6.0.16'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
-group = 'com.otectus.plantfiber'
 version = mod_version
+group = mod_group_id
 
 base {
-    archivesName = 'plantfiber'
+    archivesName = mod_id
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+// Minecraft 1.21.1 ships Java 21, so the mod targets Java 21. The foojay resolver in settings.gradle
+// provisions it when the system JDK is older.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// GameTests, their structure templates and the rope-placement development fixture live in their own
+// source set. They are on the client/server/GameTest run classpaths only; the jar task packages
+// sourceSets.main alone, so none of it can reach the production artifact.
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
     }
 }
+configurations {
+    gameTestImplementation.extendsFrom implementation
+    gameTestCompileOnly.extendsFrom compileOnly
+    gameTestRuntimeOnly.extendsFrom runtimeOnly
+}
 
-minecraft {
-    mappings channel: 'official', version: minecraft_version
-    copyIdeResources = true
+sourceSets.main.resources {
+    // Resources written by the data generators. Nothing hand-authored shares a path with them.
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
 
     runs {
         client {
-            workingDirectory project.file('run')
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                plantfiber {
-                    source sourceSets.main
-                }
+            client()
+            gameDirectory = project.file('run')
+            sourceSet = sourceSets.gameTest
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // Optional, for client/server testing: -PjoinServer=host:port joins that server straight from launch.
+            def joinServer = providers.gradleProperty('joinServer')
+            if (joinServer.isPresent()) {
+                programArguments.addAll '--quickPlayMultiplayer', joinServer.get()
             }
         }
 
         server {
-            workingDirectory project.file('run')
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                plantfiber {
-                    source sourceSets.main
-                }
-            }
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+            sourceSet = sourceSets.gameTest
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // Runs every registered GameTest on a headless server, then exits non-zero if a required test failed.
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run-gametest')
+            sourceSet = sourceSets.gameTest
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         data {
-            workingDirectory project.file('run')
-            property 'forge.logging.console.level', 'debug'
-            args '--mod', 'plantfiber', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
-            mods {
-                plantfiber {
-                    source sourceSets.main
-                }
-            }
+            data()
+            gameDirectory = project.file('run-data')
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').absolutePath,
+                    '--existing', file('src/main/resources/').absolutePath
         }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
+        }
+    }
+
+    // Pure policy and codec tests need real Minecraft classes on the test classpath.
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+neoForge.addModdingDependenciesTo(sourceSets.gameTest)
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// Expand the gradle.properties version pins into the packaged metadata so no version literal
-// is duplicated in a resource file.
-tasks.named('processResources', ProcessResources).configure {
-    def expansions = [
-            mod_version            : mod_version,
+test {
+    useJUnitPlatform()
+}
+
+// Expands the gradle.properties pins into META-INF/neoforge.mods.toml, so no version literal is
+// duplicated in a resource file. A missing property fails the build.
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
-            forge_version_range    : forge_version_range,
-            minecraft_version_range: minecraft_version_range
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
     ]
-    inputs.properties expansions
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
-        expand expansions
+    inputs.properties replaceProperties
+    filteringCharset = 'UTF-8'
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.named('jar', Jar).configure {
+    // plantfiber-<version>-neoforge-<mc>.jar, so this edition can never overwrite a Forge artifact.
+    archiveVersion = "${mod_version}-neoforge-${minecraft_version}"
+
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : mod_version,
+                'Implementation-Vendor'   : mod_authors
+        ])
     }
 }
 
@@ -81,20 +156,9 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-tasks.named('jar', Jar).configure {
-    // The development verification fixture never ships.
-    exclude 'com/otectus/plantfiber/dev/**'
-
-    manifest {
-        attributes([
-                'Specification-Title'     : 'plantfiber',
-                'Specification-Vendor'    : 'Otectus',
-                'Specification-Version'   : '1',
-                'Implementation-Title'    : project.name,
-                'Implementation-Version'  : project.version,
-                'Implementation-Vendor'   : 'Otectus'
-        ])
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
     }
 }
-
-

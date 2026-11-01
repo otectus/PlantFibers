@@ -1,60 +1,110 @@
 package com.otectus.plantfiber.config;
 
-import net.minecraft.util.Mth;
+import java.lang.ref.WeakReference;
+import java.util.Objects;
+import javax.annotation.Nullable;
+import net.minecraft.network.Connection;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.LevelReader;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
- * The armor-only snapshot of gameplay config that item code is allowed to read.
+ * The views of gameplay config that mod code is allowed to read. Each view is one immutable
+ * {@link GameplayConfigSnapshot}, published atomically, so a single operation never mixes generations.
  *
- * <p>{@link PlantFiberConfig} is a COMMON spec, so its values are unavailable during registration and
- * may differ between a client's own file and the server it joins. This holder starts at the validated
- * default, is refreshed from the spec on config load/reload, and can be overridden by the armor
- * snapshot a server sends on login. Nothing here is persisted: the remote view is cleared on
- * disconnect so single-player never sees a stale remote value.
+ * <ul>
+ *   <li><b>Local</b> — this installation's own COMMON file, or {@link GameplayConfigSnapshot#DEFAULTS}
+ *       before it loads. It is the only authority on a logical server.</li>
+ *   <li><b>Remote</b> — the snapshot the joined server sent. It is tied to the connection it arrived
+ *       on and is ignored as soon as that connection closes, so a failed login, a disconnect or a
+ *       return to the title screen can never leave a stale server value behind.</li>
+ *   <li><b>Recipe load</b> — the local view frozen at the start of one server resource reload, so every
+ *       {@code plantfiber:config} data condition in that reload sees the same flags. It never reads the
+ *       remote view.</li>
+ * </ul>
+ *
+ * <p>An integrated server and its client share this class. Server-side code with a level therefore
+ * uses {@link #forLevel}, which returns the local view on the logical server whatever any client has
+ * received; only code on the logical client sees the remote view.
  */
 public final class EffectivePlantFiberConfig {
-    /** Validated default for {@code grassArmorDurabilityMultiplier}; also the config's declared default. */
-    public static final double DEFAULT_ARMOR_DURABILITY_MULTIPLIER = 0.5d;
-    public static final double MIN_ARMOR_DURABILITY_MULTIPLIER = 0.1d;
-    public static final double MAX_ARMOR_DURABILITY_MULTIPLIER = 1.0d;
-
-    /** This installation's own value, from the loaded spec or the validated default. */
-    private static volatile double localArmorDurabilityMultiplier = DEFAULT_ARMOR_DURABILITY_MULTIPLIER;
-    /** The joined server's value while connected, or {@code null} when there is no remote view. */
-    private static volatile Double remoteArmorDurabilityMultiplier;
+    private static volatile GameplayConfigSnapshot local = GameplayConfigSnapshot.DEFAULTS;
+    @Nullable
+    private static volatile RemoteView remote;
+    @Nullable
+    private static volatile GameplayConfigSnapshot recipeLoad;
 
     private EffectivePlantFiberConfig() {
     }
 
-    /** The multiplier armor should actually use: the server's view when connected, else the local one. */
-    public static double armorDurabilityMultiplier() {
-        Double remote = remoteArmorDurabilityMultiplier;
-        return remote != null ? remote : localArmorDurabilityMultiplier;
+    /** This installation's own settings: the authority for every server-side decision. */
+    public static GameplayConfigSnapshot local() {
+        return local;
     }
 
-    /** This installation's own multiplier, independent of any remote view. */
-    public static double localArmorDurabilityMultiplier() {
-        return localArmorDurabilityMultiplier;
+    /** What the logical client uses: the joined server's snapshot while connected, else the local view. */
+    public static GameplayConfigSnapshot client() {
+        RemoteView view = remote;
+        return view != null && view.isLive() ? view.snapshot() : local;
     }
 
-    /** Refresh the local snapshot; never reads an unloaded spec. */
-    public static void refreshLocalFromSpec() {
-        if (PlantFiberConfig.SPEC.isLoaded()) {
-            localArmorDurabilityMultiplier = clamp(PlantFiberConfig.COMMON.grassArmorDurabilityMultiplier.get());
+    /** The view for code that knows its level: local on the logical server, {@link #client()} on the client. */
+    public static GameplayConfigSnapshot forLevel(LevelReader level) {
+        return level.isClientSide() ? client() : local;
+    }
+
+    /**
+     * For hooks that receive no level, such as {@code Item#getMaxDamage(ItemStack)} and tooltips. On the
+     * running server's thread it is the local view; on any other thread (the client, menus before a
+     * world exists, data generation) it is {@link #client()}, which falls back to the local view whenever
+     * no server connection is open.
+     */
+    public static GameplayConfigSnapshot contextFree() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && server.isSameThread()) {
+            return local;
         }
+        return client();
     }
 
-    public static void setRemoteArmorDurabilityMultiplier(double multiplier) {
-        remoteArmorDurabilityMultiplier = clamp(multiplier);
+    /** The view {@code plantfiber:config} data conditions evaluate against. */
+    public static GameplayConfigSnapshot recipeLoad() {
+        GameplayConfigSnapshot frozen = recipeLoad;
+        return frozen != null ? frozen : local;
     }
 
-    public static void clearRemoteArmorDurabilityMultiplier() {
-        remoteArmorDurabilityMultiplier = null;
+    /** Freeze the current local view for the server resource reload that is starting. */
+    public static void beginRecipeLoad() {
+        recipeLoad = local;
     }
 
-    public static double clamp(double multiplier) {
-        if (!Double.isFinite(multiplier)) {
-            return DEFAULT_ARMOR_DURABILITY_MULTIPLIER;
+    /** Publish a complete replacement of the local view. */
+    public static void publishLocal(GameplayConfigSnapshot snapshot) {
+        local = Objects.requireNonNull(snapshot, "snapshot");
+    }
+
+    /** Rebuild the local view from the COMMON spec; a no-op until the spec has loaded. */
+    public static boolean refreshLocalFromSpec() {
+        if (!PlantFiberConfig.SPEC.isLoaded()) {
+            return false;
         }
-        return Mth.clamp(multiplier, MIN_ARMOR_DURABILITY_MULTIPLIER, MAX_ARMOR_DURABILITY_MULTIPLIER);
+        publishLocal(PlantFiberConfig.snapshot());
+        return true;
+    }
+
+    /** Adopt the snapshot a server sent over {@code connection}; it lapses when the connection closes. */
+    public static void acceptRemote(GameplayConfigSnapshot snapshot, Connection connection) {
+        remote = new RemoteView(Objects.requireNonNull(snapshot, "snapshot"), new WeakReference<>(connection));
+    }
+
+    public static void clearRemote() {
+        remote = null;
+    }
+
+    private record RemoteView(GameplayConfigSnapshot snapshot, WeakReference<Connection> connection) {
+        boolean isLive() {
+            Connection open = connection.get();
+            return open != null && open.isConnected();
+        }
     }
 }

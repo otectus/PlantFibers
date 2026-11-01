@@ -1,72 +1,49 @@
 package com.otectus.plantfiber.registry;
 
 import com.otectus.plantfiber.PlantFiberMod;
-import net.minecraft.sounds.SoundEvent;
+import java.util.EnumMap;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModArmorMaterials {
-    public static final ArmorMaterial GRASS = new ArmorMaterial() {
-        // Constant leather-relative baselines. Registration happens long before the COMMON config is
-        // loaded, so the configured multiplier is applied per stack in GrassArmorItem#getMaxDamage
-        // instead of here.
-        private final int[] baseDurability = new int[]{65, 75, 80, 55};
-        private final int[] defense = new int[]{1, 2, 3, 1};
+    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
+            DeferredRegister.create(Registries.ARMOR_MATERIAL, PlantFiberMod.MODID);
 
-        @Override
-        public int getDurabilityForType(ArmorItem.Type type) {
-            return baseDurability[getTypeIndex(type)];
-        }
-
-        @Override
-        public int getDefenseForType(ArmorItem.Type type) {
-            return defense[getTypeIndex(type)];
-        }
-
-        @Override
-        public int getEnchantmentValue() {
-            return 15;
-        }
-
-        @Override
-        public SoundEvent getEquipSound() {
-            return SoundEvents.ARMOR_EQUIP_LEATHER;
-        }
-
-        @Override
-        public Ingredient getRepairIngredient() {
-            return Ingredient.of(ModItems.PLANT_FIBER.get());
-        }
-
-        @Override
-        public String getName() {
-            return PlantFiberMod.MODID + ":grass";
-        }
-
-        @Override
-        public float getToughness() {
-            return 0.0f;
-        }
-
-        @Override
-        public float getKnockbackResistance() {
-            return 0.0f;
-        }
-
-        private int getTypeIndex(ArmorItem.Type type) {
-            return switch (type) {
-                case BOOTS -> 0;
-                case LEGGINGS -> 1;
-                case CHESTPLATE -> 2;
-                case HELMET -> 3;
-            };
-        }
-    };
+    /**
+     * {@code plantfiber:grass}: leather-level defense (7 points for the set), enchantability 15, no
+     * toughness or knockback resistance, repaired with anything in {@code #plantfiber:fibers}. Its single
+     * non-dyeable layer resolves {@code plantfiber:textures/models/armor/grass_layer_1.png} and
+     * {@code grass_layer_2.png}. Durability is not part of a 1.21.1 material; each item carries it.
+     */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> GRASS = ARMOR_MATERIALS.register("grass",
+            () -> new ArmorMaterial(
+                    defense(),
+                    15,
+                    SoundEvents.ARMOR_EQUIP_LEATHER,
+                    // Built per call, as vanilla does, so a datapack change to the tag is always seen.
+                    () -> Ingredient.of(ModTags.FIBERS),
+                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(PlantFiberMod.MODID, "grass"))),
+                    0.0F,
+                    0.0F));
 
     private ModArmorMaterials() {
     }
+
+    private static EnumMap<ArmorItem.Type, Integer> defense() {
+        EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        defense.put(ArmorItem.Type.BOOTS, 1);
+        defense.put(ArmorItem.Type.LEGGINGS, 2);
+        defense.put(ArmorItem.Type.CHESTPLATE, 3);
+        defense.put(ArmorItem.Type.HELMET, 1);
+        // Animal (body) armor is not part of this mod; listed so the map covers every type explicitly.
+        defense.put(ArmorItem.Type.BODY, 0);
+        return defense;
+    }
 }
-
-

@@ -1,25 +1,19 @@
 package com.otectus.plantfiber.client;
 
 import com.otectus.plantfiber.PlantFiberMod;
-import com.otectus.plantfiber.registry.ModBlocks;
 import com.otectus.plantfiber.registry.ModEntities;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-@Mod.EventBusSubscriber(modid = PlantFiberMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-public class ClientSetup {
-
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> {
-            ItemBlockRenderTypes.setRenderLayer(ModBlocks.GRASS_BED.get(), RenderType.cutout());
-            ItemBlockRenderTypes.setRenderLayer(ModBlocks.ROPE.get(), RenderType.cutout());
-        });
+/**
+ * Client-only registration. The bed and rope cutout layers come from {@code "render_type"} in their
+ * block models, so no render layer is assigned in code.
+ */
+@EventBusSubscriber(modid = PlantFiberMod.MODID, value = Dist.CLIENT)
+public final class ClientSetup {
+    private ClientSetup() {
     }
 
     @SubscribeEvent

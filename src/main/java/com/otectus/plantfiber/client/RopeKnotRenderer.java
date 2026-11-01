@@ -12,8 +12,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 public class RopeKnotRenderer extends EntityRenderer<RopeKnotEntity> {
+    /** Packed ARGB: the untinted, fully opaque colour the Forge edition passed as four 1.0F channels. */
+    private static final int OPAQUE_WHITE = 0xFFFFFFFF;
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(PlantFiberMod.MODID, "textures/entity/rope_knot.png");
+            ResourceLocation.fromNamespaceAndPath(PlantFiberMod.MODID, "textures/entity/rope_knot.png");
 
     private final RopeKnotModel model;
 
@@ -31,8 +33,7 @@ public class RopeKnotRenderer extends EntityRenderer<RopeKnotEntity> {
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(entity.getExitDirection().toYRot()));
         VertexConsumer vc = buffer.getBuffer(this.model.renderType(TEXTURE));
-        this.model.renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY,
-                1.0F, 1.0F, 1.0F, 1.0F);
+        this.model.renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, OPAQUE_WHITE);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }

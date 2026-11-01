@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "plantfiber:config",
+      "flag": "enableReinforcedFibers"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "plantfiber:fibers"
+    },
+    {
+      "tag": "c:strings"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "plantfiber:reinforced_fibers"
+  }
+}

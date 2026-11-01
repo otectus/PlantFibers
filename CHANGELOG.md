@@ -1,5 +1,57 @@
 # Changelog
 
+## [1.2.2] - 2026-11-01 — NeoForge 1.21.1 edition
+
+First NeoForge build: `plantfiber-1.2.2-neoforge-1.21.1.jar`, for Minecraft 1.21.1 and NeoForge 21.1.265 or a later
+21.1.x, on Java 21. The Forge 1.20.1 edition stays at 1.2.1 on `main`.
+
+### Port
+- Same mod ID, registry IDs, recipe and tag IDs, block-state properties, rope-knot save data, and
+  `config/plantfiber-common.toml` keys, defaults and ranges as the Forge edition
+- Data files use the 1.21.1 layout (`recipe/`, `loot_table/`, `tags/block/`, `tags/item/`,
+  `neoforge:conditions`, item-stack recipe results, `data/neoforge/loot_modifiers/global_loot_modifiers.json`)
+  and are produced by data generation
+- `minecraft:grass` became `minecraft:short_grass` in Minecraft 1.20.3; the vegetation and bandage-plant tags use
+  the new ID, since one missing ID would stop the whole tag from loading
+- Grass Armor uses a registered `plantfiber:grass` armor material, and joins the vanilla head/chest/leg/foot armor
+  tags so it keeps its armor, durability and curse enchantments under 1.21's data-driven enchanting. It stays
+  untrimmable and undyeable, as before
+- The server sends its complete gameplay configuration (all 21 settings) to each client during login and again
+  after every config reload, replacing the armor-only message; clients drop it when they disconnect
+- The Grass Bed respawns players through NeoForge 1.21.1's respawn hook, facing the bed as vanilla does
+- Every recipe now unlocks in the recipe book when you pick up one of its ingredients; the three config-gated
+  recipes' unlocks follow the same condition
+
+### Fixes
+- `ropeCanReplacePlants = false` now always stops rope from replacing tagged plants; before, an ordinary
+  replaceable plant such as grass could still be replaced
+- Rope no longer erases water: with waterlogging off it is not placed into water, and with it on it only takes
+  still water sources and keeps the water. Lava and flowing water are refused either way
+- Breaking a fence knot follows the rope support rules: nothing breaks when `ropeBreaksWhenUnsupported` is off,
+  and rope that hangs from something else above keeps hanging
+- A misspelled `plantfiber:config` flag is a load error naming the flag and the accepted ones, instead of
+  silently enabling the recipe
+- A missing, invalid or vertical knot `ExitDir` loads as north (logged) and is saved back as a valid value
+- Rope and rope knots rotate and mirror with structures
+- A cancelled rope placement can no longer leave its placement sound waiting to play at a later placement
+- A Grass Bed used where beds don't work (the Nether, the End) explodes without dropping itself, as vanilla
+  beds do, whichever half was used
+- Placing a Grass Bed places both halves in one step: if the head cannot be placed (spawn protection, world
+  border, unloaded or blocked cell, or a cancelled placement event) nothing is placed and nothing is used up
+- A bed marked occupied with nobody actually asleep in it can be used again; a real sleeper keeps it
+- Repairing Grass Armor after its durability multiplier was lowered removes only what the repair restores
+- Bandages and plasters check that they are still enabled when use completes
+
+### Changed presentation
+- The creative tab lists every item whatever the config says; items whose use is disabled show "Disabled by
+  the current Plant Fiber configuration"
+- Recipe-book tabs: Grass Armor is under combat, the Grass Fiber Block under building blocks and the Grass Bed
+  under decorations
+
+### Unchanged
+- Recipe results, counts, patterns and cooking times; the 25% fiber drop chance; healing values and cooldowns;
+  armor defense, enchantability and durability; bed and rope behaviour; textures and models
+
 ## [1.2.1] - 2026-09-12
 
 ### Fixes

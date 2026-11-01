@@ -1,0 +1,34 @@
+name: Build (NeoForge 1.21.1)
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and run unit tests
+        run: ./gradlew build
+
+      - name: Run GameTests
+        run: ./gradlew runGameTestServer
+
+      - name: Check generated resources are up to date
+        run: |
+          ./gradlew runData
+          if [ -n "$(git status --porcelain -- src/generated/resources)" ]; then
+            git status --porcelain -- src/generated/resources
+            echo "src/generated/resources is stale: run ./gradlew runData and commit the result."
+            exit 1
+          fi

@@ -1,15 +1,21 @@
 {
   "conditions": [
-    { "type": "plantfiber:config", "flag": "enableRope" }
+    {
+      "type": "plantfiber:config",
+      "flag": "enableRope"
+    }
   ],
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
     "R",
     "R",
     "R"
   ],
   "key": {
-    "R": { "item": "plantfiber:reinforced_fibers" }
+    "R": {
+      "tag": "plantfiber:reinforced_fibers"
+    }
   },
   "result": {
     "item": "plantfiber:rope",

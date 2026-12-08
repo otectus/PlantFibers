@@ -1,16 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "building",
   "pattern": [
     "PPP",
     "PPP",
     "PPP"
   ],
   "key": {
-    "P": { "item": "plantfiber:plant_fiber" }
+    "P": {
+      "tag": "plantfiber:fibers"
+    }
   },
   "result": {
     "item": "plantfiber:grass_fiber_block",
     "count": 1
   }
 }
-

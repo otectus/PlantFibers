@@ -2,7 +2,7 @@ package com.otectus.plantfiber.event;
 
 import com.otectus.plantfiber.PlantFiberMod;
 import com.otectus.plantfiber.config.EffectivePlantFiberConfig;
-import com.otectus.plantfiber.network.ArmorConfigNetwork;
+import com.otectus.plantfiber.network.GameplayConfigNetwork;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -32,7 +32,7 @@ public final class ConfigSnapshotEvents {
         // A reload on a running server changes the maximum it enforces, so re-send the snapshot.
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            server.execute(() -> ArmorConfigNetwork.sendToAll(server));
+            server.execute(() -> GameplayConfigNetwork.sendToAll(server));
         }
     }
 

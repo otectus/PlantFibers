@@ -1,27 +1,37 @@
 package com.otectus.plantfiber.block;
 
-import com.otectus.plantfiber.config.PlantFiberConfig;
+import com.otectus.plantfiber.PlantFiberMod;
+import com.otectus.plantfiber.config.GameplayConfigSnapshot;
 import com.otectus.plantfiber.entity.RopeKnotEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * The single place that decides <em>what</em> a rope use would change, shared by the item route
  * ({@link com.otectus.plantfiber.item.RopeBlockItem}) and the knot route
- * ({@link RopeKnotEntity#interact}). Resolution never mutates the world, so the same answer can be
- * authorized, revalidated and then committed by {@link RopeBlock}.
+ * ({@link RopeKnotEntity#interact}). Resolution reads loaded blocks only and never mutates the world, so
+ * the same answer can be authorized, revalidated and then committed by {@link RopeBlock}.
  *
- * <p>It also carries the transient "this position was just placed by a rope use" token that lets the
- * placement sound wait for Forge to actually accept the placement (see
- * {@link RopeBlock#onPlace}). The token lives only between the {@code setBlock} call and the accepted
- * {@code onPlace} callback within one interaction; it is never persisted.
+ * <p>It also carries the transient "this position was just placed by a rope use" marker that lets the
+ * placement sound wait until Forge actually accepts the placement (see {@link RopeBlock#onPlace}).
+ * A marker is bound to one dimension, position, state and game tick, holds no level reference, and is
+ * dropped when its placement event is cancelled, when it is consumed, when a later use replaces it, or
+ * when the server stops. A rejected placement can therefore never sound later, whether at the next use
+ * or at a command placement on the same block.
  */
+@Mod.EventBusSubscriber(modid = PlantFiberMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class RopePlacement {
     /** What a use would create: the knot entity on a fence post, or one rope block. */
     public enum Kind {
@@ -41,10 +51,11 @@ public final class RopePlacement {
                            boolean fenceAnchored, Direction facing) {
     }
 
+    private record PendingSound(ResourceKey<Level> dimension, BlockPos pos, BlockState state, long gameTime) {
+    }
+
     @Nullable
-    private static Level pendingSoundLevel;
-    @Nullable
-    private static BlockPos pendingSoundPos;
+    private static PendingSound pendingSound;
 
     private RopePlacement() {
     }
@@ -56,15 +67,19 @@ public final class RopePlacement {
      * behaviour are unchanged: existing column &rarr; fence knot, then fence rope &rarr; underside anchor.
      */
     @Nullable
-    public static Resolved resolve(RopeBlock rope, Level level, BlockPos clickedPos, Direction clickedFace) {
+    public static Resolved resolve(RopeBlock rope, Level level, GameplayConfigSnapshot config,
+                                   BlockPos clickedPos, Direction clickedFace) {
+        if (!level.isLoaded(clickedPos)) {
+            return null;
+        }
         BlockState clickedState = level.getBlockState(clickedPos);
 
         if (clickedState.is(rope)) {
-            return extendColumn(rope, level, clickedPos);
+            return extendColumn(rope, level, config, clickedPos);
         }
 
         if (clickedFace.getAxis().isHorizontal()
-                && PlantFiberConfig.COMMON.enableFenceRopeAnchors.get()
+                && config.enableFenceRopeAnchors()
                 && rope.isValidFenceAnchor(clickedState)) {
             RopeKnotEntity knot = RopeBlock.findKnot(level, clickedPos);
             if (knot == null) {
@@ -74,23 +89,26 @@ public final class RopePlacement {
             }
             Direction exit = knot.getExitDirection();
             BlockPos outward = clickedPos.relative(exit);
+            if (!level.isLoaded(outward)) {
+                return null;
+            }
             if (level.getBlockState(outward).is(rope)) {
-                return extendColumn(rope, level, outward);
+                return extendColumn(rope, level, config, outward);
             }
             // HORIZONTAL_FACING points back toward the supporting fence.
-            return segment(rope, level, outward, exit, true, exit.getOpposite());
+            return segment(rope, level, config, outward, exit, true, exit.getOpposite());
         }
 
         if (rope.isValidNormalAnchor(clickedState, level, clickedPos)) {
-            return segment(rope, level, clickedPos.below(), Direction.DOWN, false, Direction.NORTH);
+            return segment(rope, level, config, clickedPos.below(), Direction.DOWN, false, Direction.NORTH);
         }
 
         return null;
     }
 
-    /** Walk down the connected column and target the cell below its lowest rope. */
+    /** Walk down the connected column (bounded by the build height, never recursive) to the cell below its lowest rope. */
     @Nullable
-    private static Resolved extendColumn(RopeBlock rope, Level level, BlockPos columnPos) {
+    private static Resolved extendColumn(RopeBlock rope, Level level, GameplayConfigSnapshot config, BlockPos columnPos) {
         BlockState columnState = level.getBlockState(columnPos);
         boolean fenceAnchored = columnState.getValue(RopeBlock.FENCE_ANCHORED);
         Direction facing = fenceAnchored ? columnState.getValue(RopeBlock.HORIZONTAL_FACING) : Direction.NORTH;
@@ -99,13 +117,13 @@ public final class RopePlacement {
         while (cursor.getY() - 1 >= minY && level.getBlockState(cursor.below()).is(rope)) {
             cursor.move(Direction.DOWN);
         }
-        return segment(rope, level, cursor.below(), Direction.DOWN, fenceAnchored, facing);
+        return segment(rope, level, config, cursor.below(), Direction.DOWN, fenceAnchored, facing);
     }
 
     @Nullable
-    private static Resolved segment(RopeBlock rope, Level level, BlockPos target, Direction supportFace,
-                                    boolean fenceAnchored, Direction facing) {
-        if (!rope.isWithinPlaceableBounds(level, target) || !rope.canReplaceWithRope(level, target)) {
+    private static Resolved segment(RopeBlock rope, Level level, GameplayConfigSnapshot config, BlockPos target,
+                                    Direction supportFace, boolean fenceAnchored, Direction facing) {
+        if (!rope.isWithinPlaceableBounds(level, target) || !rope.canReplaceWithRope(level, target, config)) {
             return null;
         }
         return new Resolved(Kind.SEGMENT, target, target, supportFace, fenceAnchored, facing);
@@ -131,26 +149,50 @@ public final class RopePlacement {
         return player.mayUseItemAt(resolved.authorizePos(), resolved.supportFace(), stack);
     }
 
-    /**
-     * Mark a position as awaiting its placement sound. Any earlier token is dropped: a placement whose
-     * event was cancelled never reaches {@code onPlace}, so its token must not outlive the next use.
-     */
-    static void armPlacementSound(Level level, BlockPos pos) {
-        pendingSoundLevel = level;
-        pendingSoundPos = pos.immutable();
+    /** Mark {@code state} at {@code pos} as awaiting its placement sound, replacing any earlier marker. */
+    static void armPlacementSound(Level level, BlockPos pos, BlockState state) {
+        pendingSound = new PendingSound(level.dimension(), pos.immutable(), state, level.getGameTime());
     }
 
     static void clearPlacementSound() {
-        pendingSoundLevel = null;
-        pendingSoundPos = null;
+        pendingSound = null;
     }
 
-    /** Consume the token for {@code pos}, if this is the placement it was armed for. */
-    static boolean consumePlacementSound(Level level, BlockPos pos) {
-        if (pendingSoundLevel != level || !pos.equals(pendingSoundPos)) {
+    /**
+     * Consume the marker if it was armed for exactly this placement in this tick. A marker from an
+     * earlier tick is discarded on sight: its transaction has long since ended.
+     */
+    static boolean consumePlacementSound(Level level, BlockPos pos, BlockState state) {
+        PendingSound pending = pendingSound;
+        if (pending == null) {
             return false;
         }
-        clearPlacementSound();
+        if (pending.gameTime() != level.getGameTime()) {
+            pendingSound = null;
+            return false;
+        }
+        if (!pending.dimension().equals(level.dimension()) || !pending.pos().equals(pos) || !pending.state().equals(state)) {
+            return false;
+        }
+        pendingSound = null;
         return true;
+    }
+
+    public static boolean hasPendingPlacementSound() {
+        return pendingSound != null;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onPlacementSettled(BlockEvent.EntityPlaceEvent event) {
+        PendingSound pending = pendingSound;
+        if (pending != null && event.isCanceled() && pending.pos().equals(event.getPos())
+                && event.getLevel() instanceof Level level && pending.dimension().equals(level.dimension())) {
+            pendingSound = null;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        pendingSound = null;
     }
 }

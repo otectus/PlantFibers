@@ -1,11 +1,19 @@
 {
   "conditions": [
-    { "type": "plantfiber:config", "flag": "enableReinforcedFibers" }
+    {
+      "type": "plantfiber:config",
+      "flag": "enableReinforcedFibers"
+    }
   ],
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "ingredients": [
-    { "item": "plantfiber:plant_fiber" },
-    { "item": "minecraft:string" }
+    {
+      "tag": "plantfiber:fibers"
+    },
+    {
+      "tag": "forge:string"
+    }
   ],
   "result": {
     "item": "plantfiber:reinforced_fibers",

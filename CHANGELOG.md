@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.3] - 2026-12-08
+
+### Balance & Shared Fixes
+- **Grass Bandage heals 2 hearts:** Increased default `bandageRegenDurationTicks` from `120` to `200` ticks (10.0s of Regeneration I = 4 HP / 2 hearts)
+- **Rope Knot hitbox & interaction:** Aligned `RopeKnotEntity` bounding box vertically with the rendered top-of-post collar (`[y + 0.4375, y + 1.0]`), checked `RopePlacement.resolve` on the client so blocked knot extensions return `PASS` instead of `SUCCESS`, respected `unsupportedRopeDropsItems` in `move`/`push`, and played `SoundType.VINE` break sounds in `dropItem`
+- **Double-plant loot fix:** `PlantFiberLootModifier` now skips the upper half of `DoublePlantBlock`s so tall grass, ferns, tall flowers, and tall seagrass roll once per plant instead of twice
+- **Healing stat tracking:** `HealingConsumableItem#finishUsingItem` now awards `Stats.ITEM_USED`
+
+### Full Parity with NeoForge 1.21.1
+- **Full 21-key config synchronization:** Replaced the armor-only channel with `plantfiber:gameplay_config` (protocol `"1"`), syncing all 21 `GameplayConfigSnapshot` settings to clients on login and config reload, clearing remote state on disconnect, and freezing `recipeLoad()` at `AddReloadListenerEvent` (`HIGHEST` priority)
+- **Creative tab & tooltips:** Creative tab lists all 12 items unconditionally; disabled consumables, Grass Bed, Grass Armor, and Rope show `"Disabled by the current Plant Fiber configuration"` in red, and consumables re-check `enabled` on completion
+- **Dispenser equip gate:** Wrapped dispenser behavior for Grass Armor so dispensers respect `enableGrassArmor = false`
+- **Rope & Rope Knot safety:** Ported strict replacement ordering in `RopeBlock#isRopeReplaceable` (refuses lava, flowing water, still water when waterlogging is off, block entities unless explicitly tagged, and `#plantfiber:vegetation` when `ropeCanReplacePlants = false`), shared `RopeBlock#isSupported` with unloaded-chunk deferral, `rotate`/`mirror` overrides on `RopeBlock` and `RopeKnotEntity`, strict numeric horizontal `ExitDir` validation with fallback to `NORTH`, and tick/dimension/state-scoped `RopePlacement` sound markers with `EntityPlaceEvent` cleanup
+- **Grass Bed fixes:** Added atomic two-half placement with head permission checks and rollback in `ConfigurableBedItem#placeBlock`, head-first Nether/End removal so exploding beds never drop items, real-sleeper verification (`hasSleeper`) when repairing occupancy, and matching-facing validation in `updateShape`
+- **Tags, recipes & recipe-book unlocks:** Updated recipes and armor repair to use `#plantfiber:fibers`, `#plantfiber:reinforced_fibers`, and `#forge:string`, added recipe categories, and added all 15 recipe-book unlock advancements (`data/plantfiber/advancements/recipes/`); `plantfiber:config` now throws an explicit error on unknown flags
+- **Client & metadata:** Moved Rope cutout rendering to `"render_type": "minecraft:cutout"` in block models (removing deprecated `ItemBlockRenderTypes.setRenderLayer`), updated version to `1.2.3`, and unified documentation in `docs/`
+
 ## [1.2.1] - 2026-09-12
 
 ### Fixes

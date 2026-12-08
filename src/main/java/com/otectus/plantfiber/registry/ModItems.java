@@ -1,7 +1,7 @@
 package com.otectus.plantfiber.registry;
 
 import com.otectus.plantfiber.PlantFiberMod;
-import com.otectus.plantfiber.config.PlantFiberConfig;
+import com.otectus.plantfiber.config.GameplayConfigSnapshot;
 import com.otectus.plantfiber.item.ConfigurableBedItem;
 import com.otectus.plantfiber.item.GrassArmorItem;
 import com.otectus.plantfiber.item.HealingConsumableItem;
@@ -30,20 +30,20 @@ public final class ModItems {
     public static final RegistryObject<Item> GRASS_BANDAGE = ITEMS.register("grass_bandage",
             () -> new HealingConsumableItem(new Item.Properties(),
                     MobEffects.REGENERATION,
-                    () -> PlantFiberConfig.COMMON.enableBandage.get(),
-                    () -> PlantFiberConfig.COMMON.bandageRegenDurationTicks.get(),
-                    () -> PlantFiberConfig.COMMON.bandageRegenAmplifier.get(),
-                    () -> PlantFiberConfig.COMMON.bandageCooldownTicks.get(),
+                    GameplayConfigSnapshot::enableBandage,
+                    GameplayConfigSnapshot::bandageRegenDurationTicks,
+                    GameplayConfigSnapshot::bandageRegenAmplifier,
+                    GameplayConfigSnapshot::bandageCooldownTicks,
                     24,
                     UseAnim.BOW));
 
     public static final RegistryObject<Item> GRASS_PLASTER = ITEMS.register("grass_plaster",
             () -> new HealingConsumableItem(new Item.Properties(),
                     MobEffects.REGENERATION,
-                    () -> PlantFiberConfig.COMMON.enablePlaster.get(),
-                    () -> PlantFiberConfig.COMMON.plasterRegenDurationTicks.get(),
-                    () -> PlantFiberConfig.COMMON.plasterRegenAmplifier.get(),
-                    () -> PlantFiberConfig.COMMON.plasterCooldownTicks.get(),
+                    GameplayConfigSnapshot::enablePlaster,
+                    GameplayConfigSnapshot::plasterRegenDurationTicks,
+                    GameplayConfigSnapshot::plasterRegenAmplifier,
+                    GameplayConfigSnapshot::plasterCooldownTicks,
                     24,
                     UseAnim.BOW));
 
@@ -71,5 +71,3 @@ public final class ModItems {
     private ModItems() {
     }
 }
-
-

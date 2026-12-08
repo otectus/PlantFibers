@@ -1,13 +1,17 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "misc",
   "pattern": [
     "PPP",
-    " W ",
-    "   "
+    " W "
   ],
   "key": {
-    "P": { "item": "plantfiber:plant_fiber" },
-    "W": { "item": "minecraft:water_bucket" }
+    "P": {
+      "tag": "plantfiber:fibers"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    }
   },
   "result": {
     "item": "plantfiber:plant_mesh",

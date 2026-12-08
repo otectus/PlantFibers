@@ -1,16 +1,18 @@
 {
   "type": "minecraft:crafting_shaped",
+  "category": "equipment",
   "pattern": [
     "G G",
     "GGG",
     "GGG"
   ],
   "key": {
-    "G": { "item": "plantfiber:grass_fiber_block" }
+    "G": {
+      "item": "plantfiber:grass_fiber_block"
+    }
   },
   "result": {
     "item": "plantfiber:grass_chestplate",
     "count": 1
   }
 }
-

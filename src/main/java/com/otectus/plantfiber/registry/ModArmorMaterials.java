@@ -37,7 +37,7 @@ public final class ModArmorMaterials {
 
         @Override
         public Ingredient getRepairIngredient() {
-            return Ingredient.of(ModItems.PLANT_FIBER.get());
+            return Ingredient.of(ModTags.FIBERS);
         }
 
         @Override

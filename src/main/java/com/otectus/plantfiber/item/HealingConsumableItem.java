@@ -1,11 +1,15 @@
 package com.otectus.plantfiber.item;
 
+import com.otectus.plantfiber.config.EffectivePlantFiberConfig;
+import com.otectus.plantfiber.config.GameplayConfigSnapshot;
 import java.util.List;
-import java.util.function.BooleanSupplier;
-import java.util.function.IntSupplier;
+import java.util.Locale;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffect;
@@ -18,21 +22,26 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
+/**
+ * A bandage-style consumable: hold use for {@code useDuration} ticks to apply a configurable effect and
+ * start a per-item cooldown. Every value is read from a {@link GameplayConfigSnapshot}: the server's own
+ * view decides the outcome, the client view only drives prediction and tooltips.
+ */
 public class HealingConsumableItem extends Item {
     private final MobEffect effect;
-    private final BooleanSupplier enabled;
-    private final IntSupplier durationTicks;
-    private final IntSupplier amplifier;
-    private final IntSupplier cooldownTicks;
+    private final Predicate<GameplayConfigSnapshot> enabled;
+    private final ToIntFunction<GameplayConfigSnapshot> durationTicks;
+    private final ToIntFunction<GameplayConfigSnapshot> amplifier;
+    private final ToIntFunction<GameplayConfigSnapshot> cooldownTicks;
     private final int useDuration;
     private final UseAnim useAnim;
 
     public HealingConsumableItem(Item.Properties properties,
                                  MobEffect effect,
-                                 BooleanSupplier enabled,
-                                 IntSupplier durationTicks,
-                                 IntSupplier amplifier,
-                                 IntSupplier cooldownTicks,
+                                 Predicate<GameplayConfigSnapshot> enabled,
+                                 ToIntFunction<GameplayConfigSnapshot> durationTicks,
+                                 ToIntFunction<GameplayConfigSnapshot> amplifier,
+                                 ToIntFunction<GameplayConfigSnapshot> cooldownTicks,
                                  int useDuration,
                                  UseAnim useAnim) {
         super(properties);
@@ -48,7 +57,7 @@ public class HealingConsumableItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!enabled.getAsBoolean()) {
+        if (!enabled.test(EffectivePlantFiberConfig.forLevel(level))) {
             return InteractionResultHolder.fail(stack);
         }
         player.startUsingItem(hand);
@@ -58,16 +67,21 @@ public class HealingConsumableItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof Player player) {
+            GameplayConfigSnapshot config = EffectivePlantFiberConfig.forLevel(level);
+            // Re-checked at completion: disabling the item mid-application must not apply or consume it.
+            if (!enabled.test(config)) {
+                return stack;
+            }
             if (!level.isClientSide) {
-                int duration = Math.max(0, durationTicks.getAsInt());
-                int amp = Math.max(0, amplifier.getAsInt());
+                int duration = durationTicks.applyAsInt(config);
                 if (duration > 0) {
-                    player.addEffect(new MobEffectInstance(effect, duration, amp));
+                    player.addEffect(new MobEffectInstance(effect, duration, amplifier.applyAsInt(config)));
                 }
-                int cooldown = Math.max(0, cooldownTicks.getAsInt());
+                int cooldown = cooldownTicks.applyAsInt(config);
                 if (cooldown > 0) {
                     player.getCooldowns().addCooldown(this, cooldown);
                 }
+                player.awardStat(Stats.ITEM_USED.get(this));
             }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
@@ -78,19 +92,26 @@ public class HealingConsumableItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        int duration = Math.max(0, durationTicks.getAsInt());
-        int amp = Math.max(0, amplifier.getAsInt());
-        int cooldown = Math.max(0, cooldownTicks.getAsInt());
+        GameplayConfigSnapshot config = EffectivePlantFiberConfig.contextFree();
+        if (!enabled.test(config)) {
+            tooltip.add(Component.translatable("tooltip.plantfiber.disabled").withStyle(ChatFormatting.RED));
+            return;
+        }
+        int duration = durationTicks.applyAsInt(config);
+        int cooldown = cooldownTicks.applyAsInt(config);
         if (duration > 0) {
             tooltip.add(Component.translatable("tooltip.plantfiber.regen",
-                    amp + 1, String.format("%.1f", duration / 20.0))
+                            amplifier.applyAsInt(config) + 1, seconds(duration))
                     .withStyle(ChatFormatting.BLUE));
         }
         if (cooldown > 0) {
-            tooltip.add(Component.translatable("tooltip.plantfiber.cooldown",
-                    String.format("%.1f", cooldown / 20.0))
+            tooltip.add(Component.translatable("tooltip.plantfiber.cooldown", seconds(cooldown))
                     .withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    private static String seconds(int ticks) {
+        return String.format(Locale.ROOT, "%.1f", ticks / 20.0);
     }
 
     @Override
@@ -103,5 +124,3 @@ public class HealingConsumableItem extends Item {
         return useAnim;
     }
 }
-
-

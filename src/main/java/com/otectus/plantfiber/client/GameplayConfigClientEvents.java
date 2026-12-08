@@ -7,14 +7,14 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Drops the server's armor multiplier on disconnect so single-player never keeps a remote value. */
+/** Drops the server's gameplay config snapshot on disconnect so single-player never keeps a remote value. */
 @Mod.EventBusSubscriber(modid = PlantFiberMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
-public final class ArmorConfigClientEvents {
-    private ArmorConfigClientEvents() {
+public final class GameplayConfigClientEvents {
+    private GameplayConfigClientEvents() {
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        EffectivePlantFiberConfig.clearRemoteArmorDurabilityMultiplier();
+        EffectivePlantFiberConfig.clearRemote();
     }
 }

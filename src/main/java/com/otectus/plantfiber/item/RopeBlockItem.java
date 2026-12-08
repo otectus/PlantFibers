@@ -1,11 +1,18 @@
 package com.otectus.plantfiber.item;
 
 import com.otectus.plantfiber.block.RopeBlock;
-import com.otectus.plantfiber.config.PlantFiberConfig;
+import com.otectus.plantfiber.config.EffectivePlantFiberConfig;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 public class RopeBlockItem extends BlockItem {
@@ -15,7 +22,7 @@ public class RopeBlockItem extends BlockItem {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (!PlantFiberConfig.COMMON.enableRope.get()) {
+        if (!EffectivePlantFiberConfig.forLevel(context.getLevel()).enableRope()) {
             return InteractionResult.PASS;
         }
         // All rope placement (extend column / fence anchor / underside) is handled by the block so
@@ -24,5 +31,12 @@ public class RopeBlockItem extends BlockItem {
             return ropeBlock.tryPlaceFromContext(context);
         }
         return super.useOn(context);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        if (!EffectivePlantFiberConfig.contextFree().enableRope()) {
+            tooltip.add(Component.translatable("tooltip.plantfiber.disabled").withStyle(ChatFormatting.RED));
+        }
     }
 }

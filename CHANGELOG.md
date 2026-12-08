@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.3] - 2026-12-08
+
+### Balance & Shared Fixes
+- **Grass Bandage heals 2 hearts:** Increased default `bandageRegenDurationTicks` in `GameplayConfigSnapshot.DEFAULTS` from `120` to `200` ticks (10.0s of Regeneration I = 4 HP / 2 hearts)
+- **Rope Knot hitbox & interaction:** Aligned `RopeKnotEntity` bounding box vertically with the rendered top-of-post collar (`[y + 0.4375, y + 1.0]`), checked `RopePlacement.resolve` on the client so blocked knot extensions return `PASS` instead of `SUCCESS`, respected `unsupportedRopeDropsItems` in `move`/`push`, and played `SoundType.VINE` break sounds in `dropItem`
+- **Double-plant loot fix:** `PlantFiberLootModifier#shouldAddFiber` now skips the upper half of `DoublePlantBlock`s so tall grass, ferns, tall flowers, and tall seagrass roll once per plant instead of twice
+- **Healing stat tracking:** `HealingConsumableItem#finishUsingItem` now awards `Stats.ITEM_USED`
+
+### Parity & Docs
+- Updated Forge 1.20.1 (`main`) to `1.2.3` with full feature, config-sync, tag/recipe, advancement-unlock, and bugfix parity across both editions
+- Unified player/pack-author documentation (`docs/`), `CURSEFORGE.md`, `Plant_Fibers_Description.txt`, and project icons across both branches
+- Expanded unit tests and GameTests (53 GameTests) covering 2-heart bandage healing, double-plant single-roll drops, dispenser armor gating, and knot bounding-box alignment
+
 ## [1.2.2] - 2026-11-01 — NeoForge 1.21.1 edition
 
 First NeoForge build: `plantfiber-1.2.2-neoforge-1.21.1.jar`, for Minecraft 1.21.1 and NeoForge 21.1.265 or a later

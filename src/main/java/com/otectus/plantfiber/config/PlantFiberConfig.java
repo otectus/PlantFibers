@@ -112,7 +112,7 @@ public final class PlantFiberConfig {
                     .comment("Enable Grass Bandage usage")
                     .define("enableBandage", DEFAULTS.enableBandage());
             bandageRegenDurationTicks = builder
-                    .comment("Bandage regeneration duration in ticks")
+                    .comment("Bandage regeneration duration in ticks (200 ticks at Regen I = 4 HP / 2 hearts)")
                     .defineInRange("bandageRegenDurationTicks", DEFAULTS.bandageRegenDurationTicks(),
                             GameplayConfigSnapshot.MIN_TICKS, GameplayConfigSnapshot.MAX_TICKS);
             bandageRegenAmplifier = builder

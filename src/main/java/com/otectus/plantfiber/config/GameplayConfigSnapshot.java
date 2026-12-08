@@ -48,7 +48,7 @@ public record GameplayConfigSnapshot(
     /** The declared default of every setting; also what applies before the config file has loaded. */
     public static final GameplayConfigSnapshot DEFAULTS = new GameplayConfigSnapshot(
             true, 0.25d,
-            true, 120, 0, 120,
+            true, 200, 0, 120,
             true, 160, 1, 200,
             true, true, 0.5d,
             true, true,

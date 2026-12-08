@@ -6,7 +6,10 @@ import com.otectus.plantfiber.PlantFiberMod;
 import com.otectus.plantfiber.registry.ModItems;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
@@ -16,13 +19,20 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -156,6 +166,41 @@ public final class ItemGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE, batch = DISABLED)
+    public static void disabledArmorRefusesDispenserEquip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos dispenserPos = new BlockPos(4, 2, 4);
+        helper.setBlock(dispenserPos, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.EAST));
+        ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, dispenserPos.east());
+        DispenserBlockEntity dispenser = (DispenserBlockEntity) level.getBlockEntity(helper.absolutePos(dispenserPos));
+        helper.assertTrue(dispenser != null, "dispenser block entity");
+        BlockState state = helper.getBlockState(dispenserPos);
+        BlockSource source = new BlockSource(level, helper.absolutePos(dispenserPos), state, dispenser);
+        ItemStack helmet = new ItemStack(ModItems.GRASS_HELMET.get());
+        helper.assertFalse(ArmorItem.dispenseArmor(source, helmet), "dispenser equip refused when disabled");
+        helper.assertTrue(stand.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), "armor stand stays empty");
+        helper.assertValueEqual(helmet.getCount(), 1, "helmet not consumed");
+        stand.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, batch = DEFAULTS)
+    public static void bandageHealsTwoHearts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player player = PlantFiberTests.player(helper, GameType.SURVIVAL);
+        player.setHealth(10.0F);
+        ItemStack bandage = new ItemStack(ModItems.GRASS_BANDAGE.get());
+        bandage.finishUsingItem(level, player);
+        MobEffectInstance regen = player.getEffect(MobEffects.REGENERATION);
+        helper.assertTrue(regen != null, "bandage applies regeneration");
+        for (int i = 0; i < 200; i++) {
+            regen.tick(player, () -> {
+            });
+        }
+        helper.assertValueEqual(player.getHealth(), 14.0F, "bandage heals 4 HP (2 hearts) over 200 ticks");
+        helper.succeed();
+    }
+
     @GameTest(template = TEMPLATE, batch = DEFAULTS)
     public static void bandageAndPlasterApplyTheirConfiguredEffects(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -167,7 +212,7 @@ public final class ItemGameTests {
         helper.assertValueEqual(bandages.getUseDuration(player), 24, "bandage use duration");
         bandages.finishUsingItem(level, player);
         MobEffectInstance regen = player.getEffect(MobEffects.REGENERATION);
-        helper.assertTrue(regen != null && regen.getAmplifier() == 0 && regen.getDuration() == 120, "Regeneration I for 120 ticks: " + regen);
+        helper.assertTrue(regen != null && regen.getAmplifier() == 0 && regen.getDuration() == 200, "Regeneration I for 200 ticks: " + regen);
         helper.assertTrue(player.getCooldowns().isOnCooldown(ModItems.GRASS_BANDAGE.get()), "bandage cooldown");
         helper.assertFalse(player.getCooldowns().isOnCooldown(ModItems.GRASS_PLASTER.get()), "cooldowns are per item");
         helper.assertValueEqual(bandages.getCount(), 1, "one bandage consumed");

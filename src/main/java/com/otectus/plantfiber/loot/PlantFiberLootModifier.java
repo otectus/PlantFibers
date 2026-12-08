@@ -9,7 +9,9 @@ import com.otectus.plantfiber.registry.ModTags;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import javax.annotation.Nullable;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -45,6 +47,9 @@ public class PlantFiberLootModifier extends LootModifier {
      */
     public static boolean shouldAddFiber(GameplayConfigSnapshot config, @Nullable BlockState state, double roll) {
         if (!config.enablePlantFiberDrops() || state == null || !state.is(ModTags.VEGETATION)) {
+            return false;
+        }
+        if (state.hasProperty(DoublePlantBlock.HALF) && state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER) {
             return false;
         }
         double chance = config.plantFiberDropChance();

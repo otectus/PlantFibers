@@ -1,0 +1,19 @@
+Plant Fibers makes the grass and plants around you useful from your first day. Gather fibers while exploring and turn them into string, healing supplies, simple armor, a bed, paper and climbing rope. It's a small survival addition with plenty of uses around a starter base or campsite.
+
+To get started, break grass, ferns, flowers, vines or other supported plants. Each eligible block has a 25% chance to drop Plant Fiber by default, alongside its normal drops. You don't need a special tool, and plants such as kelp, sugar cane and cacti can provide fibers too.
+
+Here's what you can make:
+
+- String: Craft three Plant Fibers into one vanilla string for bows, fishing rods and other recipes.
+- Grass Bandages and Grass Plaster: Combine fibers with plants such as grass, vines or kelp to make healing supplies. Bandages grant Regeneration I, while plaster provides stronger Regeneration II. Hold right-click to apply them. Both have cooldowns, and their tooltips show the effect, duration and cooldown.
+- Grass Armor: A full set of craftable armor with the same protection as leather and half its durability by default. You can repair it with Plant Fiber.
+- Grass Fiber Blocks: Pack nine fibers into a block for building, decoration or storage. Craft the block back into nine fibers whenever you need them. These blocks are flammable and are best broken with a hoe.
+- Grass Bed: Craft three Grass Fiber Blocks with three wooden planks to make a bed with its own grassy appearance. It lets you sleep and set your spawn point, following normal bed rules.
+- Plant Mesh and Paper: Craft three fibers with a water bucket to make Plant Mesh, then dry it into paper in a furnace or on a campfire. You keep the empty bucket.
+- Reinforced Fibers and Rope: Combine Plant Fiber with string to make Reinforced Fibers. Three Reinforced Fibers arranged vertically produce three pieces of climbable rope.
+
+Rope is handy for getting down cliffs, into caves or between floors of a base. Hang it beneath a sturdy block, or right-click the side of a fence to tie it to the post. Right-click an existing rope with more rope to extend the chain downward from its bottom. It doesn't need a wall behind it, but it does need a valid anchor. By default, removing its anchor or breaking the chain causes the unsupported rope below to break and drop. Rope is also flammable.
+
+You can adjust fiber drop rates, healing effects and cooldowns, armor durability and rope behavior in config/plantfiber-common.toml. Settings also let you disable individual features or enable options such as placing rope in water. Modpack makers can use data packs to change which plants drop fibers, customize recipes and extend supported rope anchors.
+
+Available for Minecraft 1.20.1 with Forge and Minecraft 1.21.1 with NeoForge. Download the file for your Minecraft version and loader, then place it in your mods folder. For multiplayer, install the matching version on both the server and each player's client.

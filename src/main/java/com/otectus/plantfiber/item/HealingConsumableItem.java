@@ -9,6 +9,7 @@ import java.util.function.ToIntFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffect;
@@ -80,6 +81,7 @@ public class HealingConsumableItem extends Item {
                 if (cooldown > 0) {
                     player.getCooldowns().addCooldown(this, cooldown);
                 }
+                player.awardStat(Stats.ITEM_USED.get(this));
             }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);

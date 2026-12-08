@@ -2,6 +2,7 @@ package com.otectus.plantfiber.entity;
 
 import com.otectus.plantfiber.PlantFiberMod;
 import com.otectus.plantfiber.block.RopeBlock;
+import com.otectus.plantfiber.block.RopePlacement;
 import com.otectus.plantfiber.config.EffectivePlantFiberConfig;
 import com.otectus.plantfiber.config.GameplayConfigSnapshot;
 import com.otectus.plantfiber.registry.ModBlocks;
@@ -24,6 +25,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +36,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A small rope knot tied around a fence post. It is anchored at the fence's block position (the
@@ -99,8 +102,7 @@ public class RopeKnotEntity extends BlockAttachedEntity {
         double z = this.pos.getZ() + 0.5D;
         this.setPosRaw(x, y, z);
         double w = 0.25D;
-        double h = 0.25D;
-        this.setBoundingBox(new AABB(x - w, y - h, z - w, x + w, y + h, z + w));
+        this.setBoundingBox(new AABB(x - w, this.pos.getY() + 0.4375D, z - w, x + w, this.pos.getY() + 1.0D, z + w));
     }
 
     @Override
@@ -134,7 +136,9 @@ public class RopeKnotEntity extends BlockAttachedEntity {
                 && config.enableFenceRopeAnchors()
                 && ModBlocks.ROPE.get() instanceof RopeBlock rope) {
             if (this.level().isClientSide) {
-                return InteractionResult.SUCCESS;
+                return RopePlacement.resolve(rope, this.level(), config, this.pos, this.getExitDirection()) != null
+                        ? InteractionResult.SUCCESS
+                        : InteractionResult.PASS;
             }
             // Route through the held stack's useOn so this shares the item route's NeoForge placement
             // transaction (snapshot capture, placement event, rollback) instead of mutating directly.
@@ -181,11 +185,33 @@ public class RopeKnotEntity extends BlockAttachedEntity {
     }
 
     @Override
+    public void move(MoverType type, Vec3 pos) {
+        if (!this.level().isClientSide && !this.isRemoved() && pos.lengthSqr() > 0.0D) {
+            this.kill();
+            if (EffectivePlantFiberConfig.local().unsupportedRopeDropsItems()) {
+                this.dropItem((Entity) null);
+            }
+        }
+    }
+
+    @Override
+    public void push(double x, double y, double z) {
+        if (!this.level().isClientSide && !this.isRemoved() && x * x + y * y + z * z > 0.0D) {
+            this.kill();
+            if (EffectivePlantFiberConfig.local().unsupportedRopeDropsItems()) {
+                this.dropItem((Entity) null);
+            }
+        }
+    }
+
+    @Override
     public void dropItem(@Nullable Entity breaker) {
         if (this.refunded) {
             return;
         }
         this.refunded = true;
+        SoundType sound = SoundType.VINE;
+        this.playSound(sound.getBreakSound(), (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
         if (!this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
             return;
         }

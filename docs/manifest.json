@@ -1,0 +1,73 @@
+{
+  "project_slug": "plant-fibers",
+  "project_title": "Plant Fibers",
+  "mod_id": "plantfiber",
+  "publish_to_site": true,
+  "versions": ["1.20.1", "1.21.1"],
+  "loaders": ["Forge", "NeoForge"],
+  "guides": [
+    {
+      "file": "GETTING_STARTED.md",
+      "slug": "plant-fibers-getting-started",
+      "title": "Plant Fibers: Getting Started",
+      "nav_title": "Getting Started",
+      "section": "players",
+      "order": 1,
+      "summary": "Install Plant Fibers on Forge 1.20.1 or NeoForge 1.21.1, learn the controls, and follow a first-10-minutes survival walkthrough."
+    },
+    {
+      "file": "FIBER_AND_CRAFTING.md",
+      "slug": "plant-fibers-fiber-and-crafting",
+      "title": "Plant Fibers: Fibers, Healing, and Grass Gear",
+      "nav_title": "Fibers, Healing & Gear",
+      "section": "players",
+      "order": 2,
+      "summary": "All 43 vegetation sources, string, Grass Fiber Blocks, Plant Mesh to paper, healing bandages and plasters, Grass Bed, and Grass Armor."
+    },
+    {
+      "file": "ROPE_AND_KNOTS.md",
+      "slug": "plant-fibers-rope-and-knots",
+      "title": "Plant Fibers: Rope and Fence Knots",
+      "nav_title": "Rope & Fence Knots",
+      "section": "players",
+      "order": 3,
+      "summary": "Crafting Reinforced Fibers and climbable Rope, underside anchoring, two-click fence knots, downward cascades, waterlogging, and plant replacement."
+    },
+    {
+      "file": "CONFIGURATION.md",
+      "slug": "plant-fibers-configuration",
+      "title": "Plant Fibers: Configuration",
+      "nav_title": "Configuration",
+      "section": "pack-makers",
+      "order": 4,
+      "summary": "Complete reference for all 21 keys in plantfiber-common.toml, defaultconfigs usage, reload timing, and Forge vs. NeoForge multiplayer sync."
+    },
+    {
+      "file": "COMPATIBILITY.md",
+      "slug": "plant-fibers-compatibility",
+      "title": "Plant Fibers: Compatibility and Editions",
+      "nav_title": "Compatibility & Editions",
+      "section": "pack-makers",
+      "order": 5,
+      "summary": "Client and server side rules, global loot modifier and protection compatibility, tag integrations, and 1.20.1 Forge vs. 1.21.1 NeoForge differences."
+    },
+    {
+      "file": "PACK_AUTHORS.md",
+      "slug": "plant-fibers-pack-authors",
+      "title": "Plant Fibers: Pack Author Guide",
+      "nav_title": "Pack Authors",
+      "section": "pack-makers",
+      "order": 6,
+      "summary": "Datapack and resource-pack layouts for 1.20.1 and 1.21.1, tags, plantfiber:config recipe conditions, inline JSON examples, and world notes."
+    },
+    {
+      "file": "FAQ.md",
+      "slug": "plant-fibers-faq",
+      "title": "Plant Fibers: FAQ and Troubleshooting",
+      "nav_title": "FAQ & Troubleshooting",
+      "section": "players",
+      "order": 7,
+      "summary": "Troubleshooting answers for fiber drops, healing tooltips, grass armor durability, bed respawn and explosions, two-click fence knots, and bug reports."
+    }
+  ]
+}

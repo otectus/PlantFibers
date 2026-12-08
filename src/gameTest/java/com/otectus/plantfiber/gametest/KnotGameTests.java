@@ -299,6 +299,8 @@ public final class KnotGameTests {
         rebuilt.recreateFromPacket(packet);
         helper.assertValueEqual(rebuilt.getPos(), fenceAbs, "anchor rebuilt from the packet");
         helper.assertTrue(rebuilt.getBoundingBox().contains(fenceAbs.getCenter()), "bounding box centred on the post");
+        helper.assertTrue(rebuilt.getBoundingBox().contains(fenceAbs.getX() + 0.5D, fenceAbs.getY() + 0.875D, fenceAbs.getZ() + 0.5D),
+                "bounding box covers the rendered top-of-post collar");
         boolean exitSynced = knot.getEntityData().getNonDefaultValues() != null && knot.getEntityData().getNonDefaultValues().stream()
                 .anyMatch(value -> Direction.SOUTH.equals(value.value()));
         helper.assertTrue(exitSynced, "a non-default exit direction is part of the pairing data");

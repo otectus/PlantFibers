@@ -2,12 +2,12 @@
 
 A Minecraft mod that adds plant fiber drops from vegetation, healing consumables, grass-tier blocks, grass armor, primitive paper-making, and climbable rope.
 
-This branch is the **NeoForge 1.21.1** edition. The Forge 1.20.1 edition is maintained separately on `main`; both use the same mod ID (`plantfiber`), content IDs and config file.
+This branch (`neoforge-1.21.1`) is the **NeoForge 1.21.1** edition (`1.2.3`). The **Forge 1.20.1** edition (`1.2.3`) is maintained separately on [`main`](https://github.com/otectus/PlantFibers/tree/main); both editions share full feature, config-sync, recipe-tag, and bugfix parity.
 
 ## Features
 
-- **Plant Fiber drops** from breaking grass and other vegetation
-- **Healing items** — Grass Bandage and Grass Plaster with regeneration effects and cooldowns
+- **Plant Fiber drops** from breaking grass and other vegetation (two-block plants roll once per plant)
+- **Healing items** — Grass Bandage (10s Regeneration I = 2 hearts) and Grass Plaster (8s Regeneration II = 3 hearts) with cooldowns and dynamic tooltips
 - **Grass Fiber Block** — decorative, flammable building block crafted from plant fibers
 - **Grass Bed** — custom 3D grass mound bed with scattered grass overlay and pillow
 - **Grass Armor** — full set of grass-tier armor (toggleable in config)
@@ -19,16 +19,16 @@ This branch is the **NeoForge 1.21.1** edition. The Forge 1.20.1 edition is main
 
 | Edition | Minecraft | Loader | Java | Release file |
 |---|---|---|---|---|
-| NeoForge (this branch) | 1.21.1 | NeoForge 21.1.265 or a later 21.1.x | 21 | `plantfiber-1.2.2-neoforge-1.21.1.jar` |
-| Forge (`main`) | 1.20.1 | Forge 47+ | 17 | `plantfiber-1.2.1.jar` |
+| NeoForge (this branch) | 1.21.1 | NeoForge 21.1.265 or a later 21.1.x | 21 | `plantfiber-1.2.3-neoforge-1.21.1.jar` |
+| Forge (`main`) | 1.20.1 | Forge 47+ | 17 | `plantfiber-1.2.3.jar` |
 
 NeoForge 21.1.265 is the only NeoForge version this edition has been tested on. Install the mod on **both** the client and the server, at the same version: it adds blocks, items and an entity, and the server sends its settings to clients over a required channel, so a client without the mod cannot join a server that has it.
 
 ## Installation
 
 1. Install [NeoForge](https://neoforged.net/) 21.1.265 or newer for Minecraft 1.21.1
-2. Get the mod from the [CurseForge project page](https://www.curseforge.com/minecraft/mc-mods/plant-fibers) (or download the `.jar` from GitHub Releases)
-3. Place `plantfiber-1.2.2-neoforge-1.21.1.jar` in the `mods/` folder of the client and of the server
+2. Get the mod from the [CurseForge project page](https://www.curseforge.com/minecraft/mc-mods/plant-fiber-grass-tier) (or download the `.jar` from GitHub Releases)
+3. Place `plantfiber-1.2.3-neoforge-1.21.1.jar` in the `mods/` folder of the client and of the server
 4. Launch the game
 
 ## Configuration
@@ -81,13 +81,27 @@ The accepted flags are `enableRope`, `enableReinforcedFibers` and `enablePlantMe
 
 **Grass armor durability.** Each piece's `minecraft:max_damage` component holds its unscaled baseline (55, 80, 75 and 65, leather's values). The effective maximum is `max(1, floor(baseline × grassArmorDurabilityMultiplier))`, worked out when it is read and never written back, so changing the multiplier keeps every stack's damage and other components. A `max_damage` set by a datapack or command is treated as the baseline and scaled once. Integrations should read the effective value through `ItemStack#getMaxDamage()`.
 
+## Documentation
+
+Full guides for players, server owners, and modpack authors (covering both **1.20.1 Forge** and **1.21.1 NeoForge**):
+
+- [Documentation Hub](docs/README.md) — complete index of guides
+- [Getting Started](docs/GETTING_STARTED.md) — requirements, installation, controls, and First 10 Minutes walkthrough
+- [Fibers, Healing & Grass Gear](docs/FIBER_AND_CRAFTING.md) — all 43 vegetation sources, recipes, healing items, Grass Bed, and Grass Armor
+- [Rope & Fence Knots](docs/ROPE_AND_KNOTS.md) — hanging Rope, two-click fence knots, cascades, and fluid/plant rules
+- [Configuration](docs/CONFIGURATION.md) — all 21 `plantfiber-common.toml` options and synchronization behavior
+- [Compatibility & Editions](docs/COMPATIBILITY.md) — multiplayer rules, loot modifiers, protection checks, and 1.20.1 vs. 1.21.1 details
+- [Pack Authors](docs/PACK_AUTHORS.md) — datapack & resource-pack formats, tags, `plantfiber:config` conditions, and inline JSON examples
+- [FAQ & Troubleshooting](docs/FAQ.md) — common answers and bug-reporting checklist
+- [NeoForge 1.21.1 Port Notes](docs/NEOFORGE_1.21.1_PORT.md) — migration architecture and verification notes
+
 ## Building from source
 
 The build uses ModDevGradle and Gradle 9.2.1; Gradle provisions Java 21 if the system JDK is older.
 
 | Command | Result |
 |---|---|
-| `./gradlew build` | `build/libs/plantfiber-1.2.2-neoforge-1.21.1.jar`, after the unit tests |
+| `./gradlew build` | `build/libs/plantfiber-1.2.3-neoforge-1.21.1.jar`, after the unit tests |
 | `./gradlew runData` | Regenerates `src/generated/resources` (recipes, unlocks, tags, loot tables, loot modifier) |
 | `./gradlew runGameTestServer` | Runs the GameTest suite on a headless server and exits |
 | `./gradlew runClient` / `runServer` | Development client and server; `-PjoinServer=host:port` makes the client join a server on launch |

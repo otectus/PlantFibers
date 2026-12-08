@@ -17,7 +17,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -119,6 +121,21 @@ public final class LootGameTests {
             helper.assertValueEqual(PlantFiberTests.droppedCount(helper, ModItems.PLANT_FIBER.get()), 1, "plant fibers dropped");
             helper.assertValueEqual(PlantFiberTests.droppedCount(helper, Items.DIRT), 1, "dirt still drops itself");
         });
+    }
+
+    @GameTest(template = TEMPLATE, batch = ALWAYS)
+    public static void doublePlantDropsAtMostOneFiber(GameTestHelper helper) {
+        GameplayConfigSnapshot always = PlantFiberTests.config(config -> config.plantFiberDropChance = 1.0D);
+        BlockState upperTallGrass = Blocks.TALL_GRASS.defaultBlockState().setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
+        helper.assertFalse(PlantFiberLootModifier.shouldAddFiber(always, upperTallGrass, 0.0D),
+                "upper half of double plant never rolls fiber");
+
+        BlockPos tallGrassPos = new BlockPos(4, 3, 4);
+        helper.setBlock(tallGrassPos.below(), Blocks.DIRT);
+        DoublePlantBlock.placeAt(helper.getLevel(), Blocks.TALL_GRASS.defaultBlockState(), helper.absolutePos(tallGrassPos), 3);
+        helper.getLevel().destroyBlock(helper.absolutePos(tallGrassPos), true);
+        helper.succeedWhen(() -> helper.assertValueEqual(PlantFiberTests.droppedCount(helper, ModItems.PLANT_FIBER.get()), 1,
+                "tall grass drops exactly one fiber"));
     }
 
     private static LootContext blockContext(ServerLevel level, BlockState state) {

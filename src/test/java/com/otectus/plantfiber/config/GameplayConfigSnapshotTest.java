@@ -35,7 +35,7 @@ class GameplayConfigSnapshotTest {
         GameplayConfigSnapshot d = GameplayConfigSnapshot.DEFAULTS;
         assertTrue(d.enablePlantFiberDrops());
         assertEquals(0.25d, d.plantFiberDropChance());
-        assertEquals(120, d.bandageRegenDurationTicks());
+        assertEquals(200, d.bandageRegenDurationTicks());
         assertEquals(0, d.bandageRegenAmplifier());
         assertEquals(120, d.bandageCooldownTicks());
         assertEquals(160, d.plasterRegenDurationTicks());

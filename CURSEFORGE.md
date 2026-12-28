@@ -14,7 +14,7 @@ Breaking grass and other vegetation has a chance (default **25%**) to drop **Pla
 Both items show their regeneration level, duration, and cooldown in the tooltip, and every value is configurable.
 
 ### 🧱 Grass Fiber Block
-A decorative, flammable building block crafted from 9 Plant Fibers. Mineable with a hoe and fully reversible — break one block back down into **9 Plant Fiber**.
+A decorative, flammable building block crafted from 9 Plant Fibers. Mineable with a hoe and fully reversible — craft one block back down into **9 Plant Fiber**.
 
 ### 🛏️ Grass Bed
 A custom **3D grass-mound bed** built from JSON block models (no vanilla bed renderer). It features a scattered horizontal grass overlay, a raised pillow hump on the head, and a dedicated hand-held item model. Sleeps and sets your spawn just like a vanilla bed — and, like one, explodes without drops where beds don't work.
@@ -30,7 +30,7 @@ A full grass-tier armor set (helmet, chestplate, leggings, boots) — leather-le
 A climbable, self-supporting hanging Rope crafted vertically from **3 Reinforced Fibers** (yields 3 Rope):
 - **Climbable** like a ladder or vine (via `#minecraft:climbable`) — no solid block needed behind each segment.
 - **Extend downward** by right-clicking an existing Rope with Rope in hand; the column grows to the bottom of the connected chain.
-- **Tie it to a fence** — side-click any block in `#minecraft:fences` to wrap a **rope knot** around the post (costs 1 Rope); side-click again, or use Rope on the knot, to start the Rope one block outward (1 more Rope) and then extend it downward.
+- **Tie it to a fence** — side-click any block in `#plantfiber:rope_fence_anchors` (defaults to `#minecraft:fences`) to wrap a **rope knot** around the post (costs 1 Rope); side-click again, or use Rope on the knot, to start the Rope one block outward (1 more Rope) and then extend it downward.
 - **Support cascade** — Rope must hang from a valid anchor or connected Rope; lose support and the unsupported Rope below breaks, cascading downward.
 - Optional **waterlogging** (preserves still water sources), flammable, destroyed by pistons, and drops itself. Rope never replaces lava or flowing water.
 
@@ -49,7 +49,7 @@ On both **Forge 1.20.1** and **NeoForge 1.21.1**, the server's settings sync to 
 
 ## Compatibility
 
-- **Tag-driven** — vegetation sources (`plantfiber:vegetation`), fence anchors (`#minecraft:fences`), climbing (`#minecraft:climbable`), raw fibers (`#plantfiber:fibers`), and reinforced fibers (`#plantfiber:reinforced_fibers`) can all be extended from a data pack.
+- **Tag-driven** — vegetation sources (`#plantfiber:vegetation`), bandage plants (`#plantfiber:bandage_plants`), overhead anchors (`#plantfiber:rope_anchor_blocks`), fence anchors (`#plantfiber:rope_fence_anchors`, defaulting to `#minecraft:fences`), replaceable blocks (`#plantfiber:rope_replaceable_blocks`), climbing (`#minecraft:climbable`), raw fibers (`#plantfiber:fibers`), and reinforced fibers (`#plantfiber:reinforced_fibers`) can all be extended from a data pack.
 - **Plays nice with other mods** — fiber drops use a global loot modifier with `replace: false`, so it stacks alongside other mods' loot modifiers instead of overriding loot tables.
 - **Server-safe** — all rendering code is client-only; the mod runs cleanly on dedicated servers.
 - **Update-safe** — registry IDs, recipes, tags, loot tables, and the config file keep the same names across updates and editions.

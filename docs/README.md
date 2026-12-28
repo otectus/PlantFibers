@@ -1,6 +1,6 @@
 # Plant Fibers documentation
 
-Documentation for **Plant Fiber + Grass Tier** (`plantfiber`), covering both the **Minecraft 1.20.1 (Forge)** and **Minecraft 1.21.1 (NeoForge)** editions.
+Documentation for **Plant Fiber + Grass Tier** (`plantfiber`, release `1.2.3`), covering both the **Minecraft 1.20.1 (Forge)** and **Minecraft 1.21.1 (NeoForge)** editions.
 
 ## For players
 
@@ -17,6 +17,6 @@ Read these roughly in order when starting out; each page stands on its own as a 
 
 | Page | What it covers |
 | --- | --- |
-| [Configuration](CONFIGURATION.md) | File locations, `defaultconfigs/` usage, reload timing, Forge vs. NeoForge sync, and all 21 keys in `plantfiber-common.toml` |
+| [Configuration](CONFIGURATION.md) | File locations, `defaultconfigs/` usage, reload timing, full 21-key multiplayer sync, and all 21 keys in `plantfiber-common.toml` |
 | [Compatibility and editions](COMPATIBILITY.md) | Client/server rules, additive loot modifier behavior, protection and adventure checks, tag integrations, and 1.20.1 vs. 1.21.1 differences |
 | [Pack authors](PACK_AUTHORS.md) | Datapack and resource-pack layouts (`pack_format` 15 / 34 / 48), tags, `plantfiber:config` conditions, copy-pasteable JSON examples, and world notes |

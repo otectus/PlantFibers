@@ -21,7 +21,7 @@ Install Plant Fibers on **both** the client and the server when playing multipla
 ### Installing
 
 1. Install **Minecraft Forge 47+** for `1.20.1`, or **NeoForge 21.1.265+** for `1.21.1`.
-2. Download the matching `.jar` for your Minecraft version and loader.
+2. Download the matching `.jar` for your Minecraft version and loader from the [CurseForge project page](https://www.curseforge.com/minecraft/mc-mods/plant-fibers).
 3. Place the `.jar` inside your `.minecraft/mods/` folder (and the server's `mods/` folder for multiplayer).
 4. Launch the game. No additional data packs or world presets are required.
 
@@ -41,8 +41,10 @@ Plant Fibers registers **zero custom keybindings** and adds no custom GUIs. Ever
 
 ## First 10 minutes
 
+![Display of Plant Fiber armor set on stand, woven thatch blocks, cords, meshes, and early survival gear](/screenshots/docs/plant-fibers/plant-fiber-gear-and-thatch-blocks.webp "Early-game plant fiber cordage, woven armor, Grass Fiber Blocks, and survival gear.")
+
 1. **Clear nearby vegetation for Plant Fiber.** Punch tall grass, short grass, ferns, flowers, vines, sugar cane, kelp, or dead bushes as you explore. Each eligible plant block has a **25%** chance to drop 1 **Plant Fiber** in addition to its normal drops (seeds, flowers, etc.). You do not need shears or any special tool.
-2. **Make emergency healing items.** Keep 2–3 grass, fern, vine, or kelp items on hand and combine them shapelessly with **Plant Fiber** in your 2×2 inventory grid to make a **Grass Bandage** (`2 plants + 1 fiber`). Hold right-click for 1.2 seconds whenever you take fall or mob damage to get **Regeneration I** for 10 seconds. Upgrade to a **Grass Plaster** (`3 plants + 2 fibers`) for **Regeneration II** when exploring caves.
+2. **Make emergency healing items.** Gather **Kelp** bare-handed (or shear grass, ferns, or vines) and combine them shapelessly with **Plant Fiber** in your 2×2 inventory grid to make a **Grass Bandage** (`2 plants + 1 fiber`). Hold right-click for 1.2 seconds whenever you take fall or mob damage to get **Regeneration I** for 10 seconds (**2 hearts** total). Upgrade to a **Grass Plaster** (`3 plants + 2 fibers`, crafted in a 3×3 Crafting Table) for **Regeneration II** for 8 seconds (**3 hearts** total) when exploring caves.
 3. **Craft early String without spiders.** Three **Plant Fibers** in a crafting grid make 1 vanilla **String**, letting you craft a **Bow** or **Fishing Rod** on day one without hunting spiders at night.
 4. **Sleep through your first night on a Grass Bed.** Compress 27 fibers into 3 **Grass Fiber Blocks** (9 fibers each) and combine them above 3 wooden **Planks** in a crafting table to make a **Grass Bed**. Place it to sleep and set your respawn point.
 5. **Suit up if iron is scarce.** If you harvest fiber heavily (or turn up drop rates in a pack), craft **Grass Armor** from **Grass Fiber Blocks** (24 blocks / 216 fibers for a full set). It gives the same **7 armor points** as Leather Armor at half the durability, and repairs with raw **Plant Fiber**.

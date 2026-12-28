@@ -9,7 +9,7 @@ Breaking any block in the `plantfiber:vegetation` block tag triggers a global lo
 - **Default chance:** `25%` (`plantFiberDropChance = 0.25`) per block break.
 - **Additive drops:** Vanilla seeds, flowers, kelp, sugar cane, and other mod drops still roll normally.
 - **No tool bonuses:** Fortune, Silk Touch, shears, and plant growth stage do not change the roll.
-- **Breaking multi-block plants:** Upper halves of two-block plants (`tall_grass`, `large_fern`, tall flowers, `tall_seagrass`) are skipped so breaking a tall plant rolls for Plant Fiber at most once per plant instead of twice.
+- **Breaking multi-block plants:** Upper halves (`DoublePlantBlock.HALF == UPPER`) of two-block plants (`tall_grass`, `large_fern`, `sunflower`, `lilac`, `rose_bush`, `peony`, `pitcher_plant`, `tall_seagrass`, and `small_dripleaf`) are skipped so breaking a two-block plant rolls for Plant Fiber at most once per plant instead of twice. Stacked column plants without `DoublePlantBlock.HALF` (`sugar_cane`, `cactus`, `kelp`/`kelp_plant`, `cave_vines`/`cave_vines_plant`, and `big_dripleaf`/`big_dripleaf_stem`) roll once per broken block.
 
 ### Default vegetation sources (43 vanilla blocks)
 
@@ -96,19 +96,23 @@ Both healing items share the `#plantfiber:bandage_plants` ingredient tag, which 
 - `minecraft:vine`
 - `minecraft:kelp`
 
+> [!TIP]
+> **Early-game plant gathering:** **Kelp** is the only default `#plantfiber:bandage_plants` item that drops when broken bare-handed—grass, ferns, and vines require **Shears** to collect as items. **Grass Bandage** (3 ingredients) fits in your 2×2 inventory grid, while **Grass Plaster** (5 ingredients) requires a 3×3 Crafting Table.
+
 ### Recipes and default stats
 
 | Item | ID | Shapeless Recipe | Use Time | Default Effect | Default Cooldown | Config Gate |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Grass Bandage** | `plantfiber:grass_bandage` | `2×` `#plantfiber:bandage_plants` + `1×` fiber | 24 ticks (1.2s) | **Regeneration I** (`amp 0`) for 200 ticks (`10.0s`) | 120 ticks (`6.0s`) | `enableBandage` |
-| **Grass Plaster** | `plantfiber:grass_plaster` | `3×` `#plantfiber:bandage_plants` + `2×` fiber | 24 ticks (1.2s) | **Regeneration II** (`amp 1`) for 160 ticks (`8.0s`) | 200 ticks (`10.0s`) | `enablePlaster` |
+| **Grass Bandage** | `plantfiber:grass_bandage` | `2×` `#plantfiber:bandage_plants` + `1×` fiber | 24 ticks (1.2s) | **Regeneration I** (`amp 0`) for 200 ticks (`10.0s`, heals **4 HP / 2 hearts**) | 120 ticks (`6.0s`) | `enableBandage` |
+| **Grass Plaster** | `plantfiber:grass_plaster` | `3×` `#plantfiber:bandage_plants` + `2×` fiber | 24 ticks (1.2s) | **Regeneration II** (`amp 1`) for 160 ticks (`8.0s`, heals **6 HP / 3 hearts**) | 200 ticks (`10.0s`) | `enablePlaster` |
 
 ### Behavior and tooltips
 
-- Hold right-click for `1.2` seconds (bow-draw animation) to finish applying the bandage or plaster. One item is consumed in Survival; Creative mode keeps the item.
+- Hold right-click for `1.2` seconds (bow-draw animation) to finish applying the bandage or plaster. One item is consumed in Survival and increments the item's vanilla `Stats.ITEM_USED` counter; Creative mode keeps the item.
+- Cooldowns are **per item** (applying a Grass Bandage does not put Grass Plaster on cooldown, and vice versa), and vanilla effect merging applies so a weaker Regeneration effect never overwrites a stronger active one.
 - Tooltips dynamically reflect the active config values:
-  - `Regeneration <level> for <seconds>s` (shown when duration > 0)
-  - `Cooldown: <seconds>s` (shown when cooldown > 0)
+  - `Regeneration <level> for <seconds>s` in blue (e.g., `Regeneration 1 for 10.0s`, shown when duration > 0)
+  - `Cooldown: <seconds>s` in gray (e.g., `Cooldown: 6.0s`, shown when cooldown > 0)
   - Disabled items display `"Disabled by the current Plant Fiber configuration"` in red and re-check the config right as the 24-tick use finishes.
 - The server's synced config governs healing duration, amplifier, cooldown, and whether the item is enabled.
 
@@ -132,11 +136,14 @@ A custom two-block **Grass Bed** (`plantfiber:grass_bed`) built with 3D JSON mod
 - **Occupancy recovery:** Both halves store `occupied` state cleanly; if one half ever drifts out of sync (e.g., after an interrupted sleep or crash), using the bed repairs the state based on whether a sleeper is actually present.
 - **Breaking drops:** The head half owns the loot table. Breaking either the head or the foot in Survival drops **1 Grass Bed** (and breaks the partner half); Creative mode breaks both halves with **0 drops**.
 - **Config toggle (`enableGrassBed = false`):** Prevents placing a new Grass Bed or sleeping in one, **without** breaking existing respawn points at already-valid beds so players are never stranded.
+- **Block properties:** Hardness `0.2`, grass step/break sounds, 6-pixel-high outline (`0..6` of 16), non-flammable, non-pathfindable, backed by the `plantfiber:grass_bed` block entity for sleep/respawn compatibility.
 - **Two-part placement protection:** Both halves require valid bounds, world border, and build permission (`canPlaceHeadAt` places both halves atomically in `ConfigurableBedItem#placeBlock` so a denied head half never consumes the item or leaves an orphan foot).
 
 ## Grass Armor
 
 A full starter set of grass-tier armor (`grass_helmet`, `grass_chestplate`, `grass_leggings`, `grass_boots`) that provides leather-equivalent protection without needing cows.
+
+![Early-game thatched shelter built from woven grass blocks beside a campfire, Grass Armor stand, and rope post](/screenshots/docs/plant-fibers/thatch-shelter-and-grass-armor.webp "Build with Grass Fiber Blocks, craft a starter camp, and equip Grass Armor from gathered plant fibers.")
 
 ### Recipes (24 Grass Fiber Blocks = 216 raw fibers)
 
@@ -162,5 +169,5 @@ A full starter set of grass-tier armor (`grass_helmet`, `grass_chestplate`, `gra
 
 - **Non-destructive scaling:** Each armor piece keeps leather's constant baseline (`55 / 80 / 75 / 65`) and applies `grassArmorDurabilityMultiplier` (`max(1, floor(baseline × multiplier))`) whenever durability is read. Raising or lowering the multiplier preserves existing stored damage, enchantments, and anvil repair data; only the durability bar display is clamped if a lowered maximum falls below existing damage (and the piece breaks on its next hit).
 - **Multiplayer sync:** Both Forge (`1.20.1`) and NeoForge (`1.21.1`) synchronize the server's durability multiplier to connected clients so item bars and tooltips match what the server enforces.
-- **Disabling (`enableGrassArmor = false`):** Blocks right-click equipping, inventory slot equipping, shift-clicking, and dispenser equipping. Already-worn armor is **never** confiscated from players.
+- **Disabling (`enableGrassArmor = false`):** Blocks right-click equipping, inventory slot equipping, shift-clicking, and dispenser equipping. Already-worn armor is **never** confiscated from players (direct armor-stand interaction and mob item pickup do not consult these player-equip hooks).
 - **Enchantments & trims:** Supports Protection, Unbreaking, Mending, slot-specific armor enchantments, and curses (on 1.21.1 via `minecraft:head_armor`, `chest_armor`, `leg_armor`, `foot_armor`). Explicitly excluded from `minecraft:trimmable_armor` on 1.21.1 and has no dye layer on either edition.

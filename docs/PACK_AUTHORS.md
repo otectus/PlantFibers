@@ -42,6 +42,21 @@ Datapacks in `<world>/datapacks/<pack>` (or global pack loaders) override mod as
 }
 ```
 
+## Registry IDs quick reference
+
+Every registry ID is identical across **1.20.1 Forge** and **1.21.1 NeoForge** (except `plantfiber:grass` in `minecraft:armor_material`, which is a registered armor material on 1.21.1 only):
+
+| Registry | IDs |
+| --- | --- |
+| **Items (12)** | `plantfiber:plant_fiber`, `plantfiber:plant_mesh`, `plantfiber:reinforced_fibers`, `plantfiber:rope`, `plantfiber:grass_bandage`, `plantfiber:grass_plaster`, `plantfiber:grass_fiber_block`, `plantfiber:grass_bed`, `plantfiber:grass_helmet`, `plantfiber:grass_chestplate`, `plantfiber:grass_leggings`, `plantfiber:grass_boots` |
+| **Blocks (3)** | `plantfiber:grass_fiber_block`, `plantfiber:grass_bed`, `plantfiber:rope` |
+| **Block Entities (1)** | `plantfiber:grass_bed` |
+| **Entities (1)** | `plantfiber:rope_knot` |
+| **Creative Tab (1)** | `plantfiber:plantfiber` |
+| **Global Loot Modifier (1)** | `plantfiber:plant_fiber_from_vegetation` |
+| **Recipe/Data Condition (1)** | `plantfiber:config` |
+| **Armor Material (1.21.1)** | `plantfiber:grass` |
+
 ## Tags reference
 
 ### Plant Fibers block and item tags
@@ -99,7 +114,9 @@ File path:
 }
 ```
 
-### 2. Allow Rope to hang from leaves or replace snow layers
+### 2. Allow Rope to hang from leaves or replace multi-layer snow
+
+*(Note: 1-layer `minecraft:snow` is already replaceable via vanilla `canBeReplaced()`; adding `"minecraft:snow"` to `#plantfiber:rope_replaceable_blocks` allows Rope to overwrite even stacked multi-layer snow.)*
 
 File path (use `tags/blocks/` on 1.20.1, `tags/block/` on 1.21.1):
 - `data/plantfiber/tags/block/rope_anchor_blocks.json`
@@ -124,13 +141,15 @@ File path (use `tags/blocks/` on 1.20.1, `tags/block/` on 1.21.1):
 }
 ```
 
-### 3. Config-gated recipes (`plantfiber:config`)
+### 3. Config-gated recipes and advancements (`plantfiber:config`)
 
-Plant Fibers provides a custom recipe condition (`plantfiber:config`) supporting exactly three boolean config flags:
+Plant Fibers provides a custom data-load condition (`plantfiber:config`) used on both conditional recipes and their recipe-book unlock advancements (`conditions` on 1.20.1 Forge; `neoforge:conditions` on 1.21.1 NeoForge), supporting exactly three boolean config flags:
 
 - `enableRope`
 - `enableReinforcedFibers`
 - `enablePlantMeshPaperRecipe`
+
+The condition evaluates against a frozen `recipeLoad()` snapshot captured at `AddReloadListenerEvent` (`HIGHEST` priority), so changes to those three flags take effect on the next `/reload` or server restart.
 
 > [!NOTE]
 > Any other `"flag"` string fails JSON decoding/parsing with an error (`Unknown plantfiber:config flag '...'; accepted flags: enableRope, enableReinforcedFibers, enablePlantMeshPaperRecipe`).
@@ -228,7 +247,7 @@ On **1.21.1 NeoForge**, each Grass Armor item carries `minecraft:max_damage` as 
 
 ## Resource packs
 
-All client assets live under `assets/plantfiber/`:
+All client assets (19 textures total and 17 localization keys) live under `assets/plantfiber/`:
 
 | Asset type | Paths | Specs / notes |
 | --- | --- | --- |

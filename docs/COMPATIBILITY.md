@@ -45,12 +45,14 @@ As of **`1.2.3`**, both editions share **full gameplay, config-sync, tag/recipe,
 
 | Area | 1.20.1 Forge (`1.2.3`) | 1.21.1 NeoForge (`1.2.3`) |
 | --- | --- | --- |
+| **Loader & Java** | Forge `47+` (`[47,)`, built against `47.3.0`), Java 17 | NeoForge `21.1.265+` (`[21.1.265,21.2)`), Java 21 |
 | **Config synchronization delivery** | Syncs all 21 settings (`plantfiber:gameplay_config`, protocol `"1"`) via Forge `SimpleChannel` on player login and config reload. | Syncs all 21 settings (`plantfiber:gameplay_config`, protocol `"1"`) via NeoForge configuration task during login and on config reload. |
 | **Recipe & repair tags** | Recipes and armor repair use `#plantfiber:fibers`, `#plantfiber:reinforced_fibers`, and `#forge:string`. | Recipes and armor repair use `#plantfiber:fibers`, `#plantfiber:reinforced_fibers`, and `#c:strings` (generated via datagen). |
 | **Grass ID rename** | Uses `minecraft:grass` in `vegetation` and `bandage_plants`. | Uses `minecraft:short_grass` (vanilla 1.20.3+ rename) in `vegetation` and `bandage_plants`. |
 | **Datapack folders & schema** | Plural directories (`recipes/`, `loot_tables/`, `tags/blocks/`, `tags/items/`, `advancements/recipes/`); `conditions` + `data/forge/loot_modifiers/`. | Singular directories (`recipe/`, `loot_table/`, `tags/block/`, `tags/item/`, `advancement/recipes/`); `neoforge:conditions` + `data/neoforge/loot_modifiers/`. |
 | **Enchantments, trims & Crafter** | Uses Forge `ArmorItem` checks (`GRASS` material). | Uses registered `plantfiber:grass` `ArmorMaterial`, joins `minecraft:head_armor` / `chest_armor` / `leg_armor` / `foot_armor` for 1.21 data-driven enchanting, removes itself from `minecraft:trimmable_armor`, and supports the 1.21 Crafter. |
 | **Armor damage storage** | Stores damage in item NBT `Damage` without max-damage clamping. | Overrides `getDamage`/`setDamage` on `DataComponents.DAMAGE` to avoid NeoForge clamping on repair after lowering the multiplier. |
+| **Grass Bed respawn & Rope Knot base class** | Uses Forge `IForgeBlock#getRespawnPosition` (`Optional<Vec3>`); `RopeKnotEntity` extends `HangingEntity` (same `TileX`/`TileY`/`TileZ` + `ExitDir` NBT). | Uses NeoForge `IBlockExtension#getRespawnPosition` (`Optional<ServerPlayer.RespawnPosAngle>` facing bed head); `RopeKnotEntity` extends `BlockAttachedEntity` (same NBT). |
 | **Shared `1.2.3` gameplay & fixes** | Full parity: 2-heart bandages (`200` ticks), double-plant single-roll drops, creative tab + disabled tooltips, dispenser equip gate, strict fluid/plant/block-entity rope safety, shared `RopeBlock#isSupported`, structure rotation/mirroring, aligned knot hitbox & `PASS` on blocked knot, leak-free sound markers, atomic bed placement, drop-free Nether/End explosions, real-sleeper occupancy, and strict `plantfiber:config` flag errors. | Same across all 21 settings, recipes, unlocks, blocks, items, and entities. |
 
 > [!WARNING]

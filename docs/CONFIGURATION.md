@@ -16,7 +16,7 @@ Both the **1.20.1 Forge** and **1.21.1 NeoForge** editions share the same 21 con
 
 ## Reload timing and multiplayer synchronization
 
-How config reloads and multiplayer sync behave depends on your edition:
+Config reloads and multiplayer sync behave the same way on both editions (differing only in the login transport phase):
 
 | Aspect | 1.20.1 Edition (Forge) | 1.21.1 Edition (NeoForge) |
 | --- | --- | --- |
@@ -54,9 +54,9 @@ Controls **Grass Plaster** (`plantfiber:grass_plaster`).
 | Key | Type | Default | Range | Effect |
 | --- | --- | --- | --- | --- |
 | `enablePlaster` | boolean | `true` | `true` / `false` | Allows holding right-click to use Grass Plasters. |
-| `plasterRegenDurationTicks` | int | `160` | `0` – `1200` | Regeneration duration in ticks (`160` = `8.0` seconds). |
-| `plasterRegenAmplifier` | int | `1` | `0` – `4` | Regeneration amplifier (`1` = Regeneration II). |
-| `plasterCooldownTicks` | int | `200` | `0` – `1200` | Item cooldown in ticks after finishing use (`200` = `10.0` seconds). |
+| `plasterRegenDurationTicks` | int | `160` | `0` – `1200` | Regeneration duration in ticks (`160` = `8.0` seconds, heals `6 HP / 3 hearts` at default Regen II; max `60` seconds). At `0`, no effect is applied and the duration tooltip line is hidden. |
+| `plasterRegenAmplifier` | int | `1` | `0` – `4` | Regeneration amplifier (`1` = Regeneration II, up to `4` = Regeneration V). |
+| `plasterCooldownTicks` | int | `200` | `0` – `1200` | Item cooldown in ticks after finishing use (`200` = `10.0` seconds). `0` removes the cooldown. |
 
 ### `[grass]`
 
@@ -65,7 +65,7 @@ Controls **Grass Bed** (`plantfiber:grass_bed`) and **Grass Armor** (`plantfiber
 | Key | Type | Default | Range | Effect |
 | --- | --- | --- | --- | --- |
 | `enableGrassBed` | boolean | `true` | `true` / `false` | Enables placing new Grass Beds and sleeping in placed Grass Beds. Existing valid respawn points continue working when `false` so players are not stranded. |
-| `enableGrassArmor` | boolean | `true` | `true` / `false` | Allows equipping Grass Armor via right-click, inventory slots, shift-click, or dispensers. Already-worn armor is never removed when `false`. |
+| `enableGrassArmor` | boolean | `true` | `true` / `false` | Allows equipping Grass Armor via right-click, inventory slots, shift-click, or dispensers. Already-worn armor is never removed when `false` (direct armor-stand interaction and mob item pickup are unaffected). |
 | `grassArmorDurabilityMultiplier` | double | `0.5` | `0.1` – `1.0` | Multiplies leather's base durability (`55 / 80 / 75 / 65`) per stack (`max(1, floor(base × multiplier))`). At `0.5`: `27 / 40 / 37 / 32`. At `1.0`: `55 / 80 / 75 / 65`. Changing this never alters stored item damage or enchantments. |
 
 ### `[crafting]`
@@ -74,8 +74,8 @@ Controls material progression recipes through `plantfiber:config` conditions (re
 
 | Key | Type | Default | Range | Effect |
 | --- | --- | --- | --- | --- |
-| `enablePlantMeshPaperRecipe` | boolean | `true` | `true` / `false` | Gates `plantfiber:paper_from_plant_mesh` (furnace) and `plantfiber:paper_from_plant_mesh_campfire` (campfire). Does not disable crafting Plant Mesh itself. |
-| `enableReinforcedFibers` | boolean | `true` | `true` / `false` | Gates `plantfiber:reinforced_fibers` (and hides its unlock advancement on 1.21.1). |
+| `enablePlantMeshPaperRecipe` | boolean | `true` | `true` / `false` | Gates `plantfiber:paper_from_plant_mesh` (furnace), `plantfiber:paper_from_plant_mesh_campfire` (campfire), and their recipe-book unlock advancements. Does not disable crafting Plant Mesh itself. |
+| `enableReinforcedFibers` | boolean | `true` | `true` / `false` | Gates `plantfiber:reinforced_fibers` and its recipe-book unlock advancement. |
 
 ### `[rope]`
 
@@ -83,9 +83,9 @@ Controls **Rope** (`plantfiber:rope`) and **Rope Knots** (`plantfiber:rope_knot`
 
 | Key | Type | Default | Range | Effect |
 | --- | --- | --- | --- | --- |
-| `enableRope` | boolean | `true` | `true` / `false` | Gates the `plantfiber:rope` crafting recipe (via `plantfiber:config`) and disables placing Rope, tying knots, or extending columns when `false`. |
+| `enableRope` | boolean | `true` | `true` / `false` | Gates the `plantfiber:rope` crafting recipe and its recipe-book unlock advancement (via `plantfiber:config`), and disables placing Rope, tying knots, or extending columns when `false`. |
 | `enableFenceRopeAnchors` | boolean | `true` | `true` / `false` | Allows side-clicking blocks in `#plantfiber:rope_fence_anchors` to tie Rope Knots and extend outward fence-hung Rope (extending from an existing knot also checks this flag). |
 | `ropeBreaksWhenUnsupported` | boolean | `true` | `true` / `false` | When `true`, Rope breaks (cascading downward 1 block per tick) if it loses its anchor above or its supporting fence/knot. When `false`, Rope can remain suspended without support. |
 | `unsupportedRopeDropsItems` | boolean | `true` | `true` / `false` | When `true`, Rope segments (and orphaned/displaced knots) broken by losing support drop Rope items. When `false`, unsupported Rope breaks without item drops. |
-| `ropeCanBeWaterlogged` | boolean | `false` | `true` / `false` | When `true`, Rope placed into a still water source becomes waterlogged and preserves the water block (and water buckets can waterlog placed Rope). When `false`, Rope refuses placement into water rather than deleting water. |
+| `ropeCanBeWaterlogged` | boolean | `false` | `true` / `false` | When `true`, Rope placed into a still water source becomes waterlogged and preserves the water block (and water buckets can waterlog placed Rope). When `false`, Rope refuses placement into water rather than deleting water, and existing waterlogged Rope is left intact. |
 | `ropeCanReplacePlants` | boolean | `true` | `true` / `false` | Allows Rope placement/extension to overwrite blocks in `#plantfiber:vegetation` (without dropping plant items). When `false`, strictly prevents replacing any tagged vegetation. |

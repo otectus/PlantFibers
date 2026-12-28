@@ -12,7 +12,7 @@ This branch (`main`) is the **Forge 1.20.1** edition (`1.2.3`). The **NeoForge 1
 - **Grass Bed** — custom 3D grass mound bed with scattered grass overlay and pillow
 - **Grass Armor** — full set of grass-tier armor (toggleable in config, including dispensers)
 - **Material progression** — press Plant Fibers + a Water Bucket into **Plant Mesh** (smelts into Paper), and combine Plant Fiber + String into **Reinforced Fibers**
-- **Rope** — climbable, self-supporting hanging rope crafted from Reinforced Fibers; hang it below a sturdy block, or **tie it to the side of a fence**: the first side-click ties a knot around the post (1 Rope), the next starts the rope one block outward (1 more Rope), and it then extends downward. Tag-driven anchors (`#minecraft:fences`), optional waterlogging, fluid/plant safety, and an unsupported-rope break cascade
+- **Rope** — climbable, self-supporting hanging rope crafted from Reinforced Fibers; hang it below a sturdy block, or **tie it to the side of a fence**: the first side-click ties a knot around the post (1 Rope), the next starts the rope one block outward (1 more Rope), and it then extends downward. Tag-driven anchors (`#plantfiber:rope_fence_anchors`, defaulting to `#minecraft:fences`), optional waterlogging, fluid/plant safety, and an unsupported-rope break cascade
 - **Recipe book unlocks** — all 15 recipes unlock when picking up ingredients (with config conditions respected)
 - **Full multiplayer config sync** — all 21 `plantfiber-common.toml` settings sync from server to client via `plantfiber:gameplay_config`; disabled items show a red tooltip
 
@@ -26,7 +26,7 @@ This branch (`main`) is the **Forge 1.20.1** edition (`1.2.3`). The **NeoForge 1
 ## Installation
 
 1. Install [Minecraft Forge](https://files.minecraftforge.net/) for 1.20.1 (or [NeoForge](https://neoforged.net/) for 1.21.1 on `neoforge-1.21.1`)
-2. Get the mod from the [CurseForge project page](https://www.curseforge.com/minecraft/mc-mods/plant-fiber-grass-tier) (or download the `.jar` from GitHub Releases)
+2. Get the mod from the [CurseForge project page](https://www.curseforge.com/minecraft/mc-mods/plant-fibers) (or download the `.jar` from GitHub Releases)
 3. Place the `.jar` in your `.minecraft/mods/` folder (and server `mods/` folder for multiplayer)
 4. Launch the game
 

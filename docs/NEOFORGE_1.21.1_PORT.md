@@ -1,5 +1,8 @@
 # Plant Fibers — NeoForge 1.21.1 port notes and verification record
 
+> [!NOTE]
+> **Historical record:** This document is the `1.2.2` NeoForge 1.21.1 port verification record and is superseded by `1.2.3`. For current documentation, see [Compatibility](COMPATIBILITY.md) and [Configuration](CONFIGURATION.md).
+
 This branch (`neoforge-1.21.1`) ports Plant Fibers 1.2.1 (Forge 1.20.1, commit `5724371`) to Minecraft 1.21.1 and
 NeoForge, as release 1.2.2. The implementation followed `Plant_Fibers_NeoForge_1.21.1_Implementation_Handoff.md`;
 section numbers below refer to that document. The Forge edition on `main` is untouched.

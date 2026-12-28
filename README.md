@@ -10,10 +10,11 @@ This branch (`neoforge-1.21.1`) is the **NeoForge 1.21.1** edition (`1.2.3`). Th
 - **Healing items** — Grass Bandage (10s Regeneration I = 2 hearts) and Grass Plaster (8s Regeneration II = 3 hearts) with cooldowns and dynamic tooltips
 - **Grass Fiber Block** — decorative, flammable building block crafted from plant fibers
 - **Grass Bed** — custom 3D grass mound bed with scattered grass overlay and pillow
-- **Grass Armor** — full set of grass-tier armor (toggleable in config)
+- **Grass Armor** — full set of grass-tier armor (toggleable in config, including dispensers)
 - **Material progression** — press Plant Fibers + a Water Bucket into **Plant Mesh** (smelts into Paper), and combine Plant Fiber + String into **Reinforced Fibers**
-- **Rope** — climbable, self-supporting hanging rope crafted from Reinforced Fibers; hang it below a sturdy block, or **tie it to the side of a fence**: the first side-click ties a knot around the post (1 Rope), the next starts the rope one block outward (1 more Rope), and it then extends downward. Tag-driven anchors (`#minecraft:fences`), optional waterlogging, and an unsupported-rope break cascade
-- **Configurable** — drop rates, healing values, armor toggle, and a full `rope` config group
+- **Rope** — climbable, self-supporting hanging rope crafted from Reinforced Fibers; hang it below a sturdy block, or **tie it to the side of a fence**: the first side-click ties a knot around the post (1 Rope), the next starts the rope one block outward (1 more Rope), and it then extends downward. Tag-driven anchors (`#plantfiber:rope_fence_anchors`, defaulting to `#minecraft:fences`), optional waterlogging, fluid/plant safety, and an unsupported-rope break cascade
+- **Recipe book unlocks** — all 15 recipes unlock when picking up ingredients (with config conditions respected)
+- **Full multiplayer config sync** — all 21 `plantfiber-common.toml` settings sync from server to client via `plantfiber:gameplay_config`; disabled items show a red tooltip
 
 ## Editions and requirements
 
@@ -27,7 +28,7 @@ NeoForge 21.1.265 is the only NeoForge version this edition has been tested on. 
 ## Installation
 
 1. Install [NeoForge](https://neoforged.net/) 21.1.265 or newer for Minecraft 1.21.1
-2. Get the mod from the [CurseForge project page](https://www.curseforge.com/minecraft/mc-mods/plant-fiber-grass-tier) (or download the `.jar` from GitHub Releases)
+2. Get the mod from the [CurseForge project page](https://www.curseforge.com/minecraft/mc-mods/plant-fibers) (or download the `.jar` from GitHub Releases)
 3. Place `plantfiber-1.2.3-neoforge-1.21.1.jar` in the `mods/` folder of the client and of the server
 4. Launch the game
 

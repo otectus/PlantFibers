@@ -11,7 +11,13 @@ No. `PlantFiberLootModifier` rolls a single flat probability (`plantFiberDropCha
 **Does Plant Fiber replace vanilla Wheat Seeds or flowers?**  
 No. The loot modifier is additive (`"replace": false`), so seeds, flowers, kelp, and other mod drops still appear normally.
 
+**Why does breaking tall grass or a tall flower only roll once for Plant Fiber?**  
+As of `1.2.3`, `PlantFiberLootModifier` skips the upper half (`DoublePlantBlock.HALF == UPPER`) of two-block plants (`tall_grass`, `large_fern`, tall flowers, `pitcher_plant`, `tall_seagrass`, `small_dripleaf`) so breaking one plant rolls at most once. Stacked plants such as `sugar_cane`, `cactus`, `kelp`, and `cave_vines` still roll once per broken block.
+
 ## Healing items and Grass Armor
+
+**How do I collect grass, ferns, or vines for Grass Bandages and Grass Plasters without Shears?**  
+You need **Shears** to collect grass, ferns, and vines as items, but **Kelp** (also in `#plantfiber:bandage_plants`) drops when broken bare-handed—making rivers and oceans the easiest early-game healing source before iron. Note that **Grass Bandage** (3 items) fits in your 2×2 inventory grid, whereas **Grass Plaster** (5 items) requires a 3×3 Crafting Table.
 
 **My Grass Bandage or Grass Plaster won't activate when I tap right-click.**  
 Both healing items use a **24-tick (1.2 second)** bow-draw use animation. **Hold** right-click until the animation finishes and the cooldown starts. Also check `enableBandage` / `enablePlaster` in `config/plantfiber-common.toml` (disabled items display a red disabled line in their tooltip).
@@ -26,7 +32,7 @@ The server's gameplay config (`plantfiber:gameplay_config`) overrides your clien
 No. Grass Armor is intentionally non-dyeable and excluded from `minecraft:trimmable_armor`.
 
 **I set `enableGrassArmor = false` — why is a player still wearing Grass Armor?**  
-Disabling `enableGrassArmor` blocks new equipping (right-click, shift-click, armor slots, dispensers) but never deletes or unequips armor already worn.
+Disabling `enableGrassArmor` blocks new player and dispenser equipping (right-click, shift-click, armor slots, dispensers) but never deletes or unequips armor already worn. Direct armor-stand interaction and mob item pickup are also unaffected.
 
 ## Grass Bed
 
@@ -67,7 +73,7 @@ The only accepted `flag` values are `enableRope`, `enableReinforcedFibers`, and 
 
 ## Reporting a bug
 
-Before opening an issue, gather:
+Before opening an issue on the [Plant Fibers GitHub issue tracker](https://github.com/otectus/PlantFibers/issues), gather:
 
 1. **Minecraft version, loader, and exact mod version** (e.g., `Minecraft 1.20.1 / Forge 47.3.0 / plantfiber 1.2.3` or `Minecraft 1.21.1 / NeoForge 21.1.265 / plantfiber 1.2.3`).
 2. Whether the issue happens in **single-player** or **dedicated multiplayer** (include whether both client and server have the matching JAR).
